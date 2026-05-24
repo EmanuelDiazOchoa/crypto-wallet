@@ -1,57 +1,81 @@
-# Welcome to your Expo app 👋
+# CryptoWallet — React Native + Web3
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+![CI](https://github.com/tu-usuario/crypto-wallet/actions/workflows/ci.yml/badge.svg)
 
-## Get started
+Wallet móvil descentralizada construida con React Native/Expo y ethers.js. Conecta con la blockchain de Ethereum, muestra balances reales de tokens ERC-20 y permite enviar transacciones firmadas localmente.
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+## Stack
 
-2. Start the app
+| Capa       | Tecnología                                |
+| ---------- | ----------------------------------------- |
+| Mobile     | React Native 0.74 + Expo 51               |
+| Web3       | ethers.js v6                              |
+| State      | Redux Toolkit                             |
+| Navegación | React Navigation v6                       |
+| Datos      | Alchemy API + CoinGecko API               |
+| Seguridad  | expo-secure-store (clave privada cifrada) |
+| Lenguaje   | TypeScript strict                         |
 
-   ```bash
-   npx expo start
-   ```
+## Arquitectura
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/
+├── screens/          # Una carpeta por pantalla
+├── components/       # Componentes reutilizables
+├── hooks/            # useWallet, useTokenPrices, useTransactions
+├── store/            # Redux store + walletSlice
+├── services/         # Alchemy, CoinGecko, Etherscan API clients
+├── navigation/       # Stack + Tab navigators tipados
+├── types/            # Interfaces TypeScript globales
+├── constants/        # Network, colores, tokens soportados
+└── utils/            # format.ts — USD, addresses, fechas
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Cómo correr el proyecto
 
-### Other setup steps
+**Requisitos:** Node 20+, Expo CLI, cuenta gratuita en [Alchemy](https://alchemy.com)
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+git clone https://github.com/tu-usuario/crypto-wallet
+cd crypto-wallet
+npm install
 
-## Learn more
+# Crear .env en la raíz:
+echo "EXPO_PUBLIC_ALCHEMY_KEY=tu_key_aqui" > .env
+echo "EXPO_PUBLIC_ETHERSCAN_KEY=tu_key_aqui" >> .env
 
-To learn more about developing your project with Expo, look at the following resources:
+npx expo start
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Escanear el QR con Expo Go (iOS/Android) o presionar `i` para iOS simulator.
 
-## Join the community
+## Funcionalidades
 
-Join our community of developers creating universal apps.
+- **Crear/importar wallet** — genera wallet nueva o importa desde clave privada
+- **Balance real on-chain** — ETH + tokens ERC-20 via Alchemy API
+- **Enviar transacciones** — firma local, estimación de gas en tiempo real
+- **Recibir tokens** — QR con dirección + share nativo
+- **Historial on-chain** — transacciones reales via Etherscan API
+- **Precios en tiempo real** — CoinGecko API con variación 24h
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
-# crypto-wallet
+## Workflow de desarrollo
+
+Seguimos [GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow):
+
+```
+main          ← producción, siempre deployable
+develop       ← integración
+feature/xxx   ← una rama por feature, PR hacia develop
+```
+
+Cada PR incluye descripción, screenshots y checklist antes del merge.
+
+## Variables de entorno
+
+| Variable                    | Dónde conseguirla                                         |
+| --------------------------- | --------------------------------------------------------- |
+| `EXPO_PUBLIC_ALCHEMY_KEY`   | [alchemy.com](https://alchemy.com) — plan gratuito        |
+| `EXPO_PUBLIC_ETHERSCAN_KEY` | [etherscan.io/apis](https://etherscan.io/apis) — gratuito |
+
