@@ -1,9 +1,9 @@
 import { ethers } from "ethers";
 
 import {
-    ALCHEMY_RPC,
-    COINGECKO_BASE,
-    SUPPORTED_TOKENS,
+  ALCHEMY_RPC,
+  COINGECKO_BASE,
+  SUPPORTED_TOKENS,
 } from "@/constants/wallet";
 import { Token } from "@/types";
 
