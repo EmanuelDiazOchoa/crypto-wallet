@@ -10,6 +10,7 @@ import { Provider } from "react-redux";
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import AppTabs from "@/components/app-tabs";
 import { store } from "@/store";
+import "../polyfills";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
