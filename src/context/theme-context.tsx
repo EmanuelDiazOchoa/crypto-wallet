@@ -114,7 +114,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const resolvedMode: "light" | "dark" =
-    colorMode === "system" ? systemScheme : colorMode;
+    colorMode === "system" ? (systemScheme as "light" | "dark") : colorMode;
 
   const theme = buildTheme(resolvedMode, accentKey);
 
