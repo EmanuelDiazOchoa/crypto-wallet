@@ -1,9 +1,9 @@
+import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
 import { useEffect } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Clipboard,
   Platform,
   Pressable,
   RefreshControl,
@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { BottomTabInset, Spacing } from "@/constants/theme";
-import { WalletColors } from "@/constants/wallet";
+import { useAppTheme } from "@/context/theme-context";
 import { useWallet } from "@/hooks/use-wallet";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchBalances, fetchTransactions } from "@/store/walletSlice";
@@ -30,6 +30,7 @@ import {
 export default function WalletScreen() {
   const dispatch = useAppDispatch();
   const insets = useSafeAreaInsets();
+  const { theme } = useAppTheme();
   const { address, tokens, transactions, totalUSD, loading } = useAppSelector(
     (s) => s.wallet,
   );
@@ -46,9 +47,9 @@ export default function WalletScreen() {
     }
   };
 
-  const copyAddress = () => {
+  const copyAddress = async () => {
     if (!address) return;
-    Clipboard.setString(address);
+    await Clipboard.setStringAsync(address);
     Alert.alert("Copiado", "Dirección copiada");
   };
 
@@ -61,7 +62,10 @@ export default function WalletScreen() {
         <ThemedText themeColor="textSecondary" style={styles.heroSub}>
           Tu wallet Web3 en Ethereum
         </ThemedText>
-        <Pressable style={styles.connectBtn} onPress={connectWallet}>
+        <Pressable
+          style={[styles.connectBtn, { backgroundColor: theme.accent }]}
+          onPress={connectWallet}
+        >
           <ThemedText style={styles.connectBtnText}>Conectar wallet</ThemedText>
         </Pressable>
       </ThemedView>
@@ -70,14 +74,18 @@ export default function WalletScreen() {
 
   return (
     <ScrollView
-      style={styles.scroll}
+      style={[styles.scroll, { backgroundColor: theme.background }]}
       contentContainerStyle={[
         styles.content,
         { paddingBottom: insets.bottom + BottomTabInset + Spacing.four },
       ]}
       contentInset={Platform.OS === "ios" ? { top: insets.top } : undefined}
       refreshControl={
-        <RefreshControl refreshing={loading} onRefresh={onRefresh} />
+        <RefreshControl
+          refreshing={loading}
+          onRefresh={onRefresh}
+          tintColor={theme.accent}
+        />
       }
     >
       {/* Header */}
@@ -85,29 +93,49 @@ export default function WalletScreen() {
         <ThemedText themeColor="textSecondary" type="small">
           Mi Wallet
         </ThemedText>
-        <Pressable onPress={copyAddress} style={styles.addressPill}>
+        <Pressable
+          onPress={copyAddress}
+          style={[
+            styles.addressPill,
+            { backgroundColor: theme.backgroundElement },
+          ]}
+        >
           <ThemedText type="small" themeColor="textSecondary">
             {shortAddress(address)}
           </ThemedText>
         </Pressable>
       </View>
 
-      {/* Balance */}
+      {/* Balance — el color del acento se aplica al total */}
       <View style={styles.balanceSection}>
         {loading ? (
           <ActivityIndicator
-            color={WalletColors.success}
+            color={theme.accent}
             size="large"
             style={{ marginVertical: 16 }}
           />
         ) : (
-          <ThemedText type="title" style={styles.balanceText}>
-            {formatUSD(totalUSD)}
-          </ThemedText>
+          <>
+            <ThemedText type="title" style={styles.balanceText}>
+              {formatUSD(totalUSD)}
+            </ThemedText>
+            <View
+              style={[styles.networkBadge, { backgroundColor: theme.accentBg }]}
+            >
+              <View
+                style={[styles.networkDot, { backgroundColor: theme.accent }]}
+              />
+              <ThemedText
+                style={{ fontSize: 12, color: theme.accent, fontWeight: "500" }}
+              >
+                Ethereum · Sepolia
+              </ThemedText>
+            </View>
+          </>
         )}
       </View>
 
-      {/* Acciones */}
+      {/* Acciones — botones con acento */}
       <View style={styles.actions}>
         {[
           { label: "Enviar", emoji: "↑", route: "/send" },
@@ -119,9 +147,16 @@ export default function WalletScreen() {
             style={styles.actionBtn}
             onPress={() => router.push(a.route as any)}
           >
-            <ThemedView type="backgroundElement" style={styles.actionIcon}>
-              <ThemedText style={styles.actionEmoji}>{a.emoji}</ThemedText>
-            </ThemedView>
+            <View
+              style={[
+                styles.actionIcon,
+                { backgroundColor: theme.backgroundElement },
+              ]}
+            >
+              <ThemedText style={[styles.actionEmoji, { color: theme.accent }]}>
+                {a.emoji}
+              </ThemedText>
+            </View>
             <ThemedText type="small" themeColor="textSecondary">
               {a.label}
             </ThemedText>
@@ -146,10 +181,29 @@ export default function WalletScreen() {
               key={token.symbol}
               style={[
                 styles.tokenRow,
-                i < tokens.length - 1 && styles.rowBorder,
+                i < tokens.length - 1 && {
+                  borderBottomWidth: StyleSheet.hairlineWidth,
+                  borderBottomColor: theme.border,
+                },
               ]}
               onPress={() => router.push(`/token/${token.symbol}` as any)}
             >
+              <View
+                style={[
+                  styles.tokenSymbolBadge,
+                  { backgroundColor: theme.accentBg },
+                ]}
+              >
+                <ThemedText
+                  style={{
+                    fontSize: 13,
+                    fontWeight: "700",
+                    color: theme.accent,
+                  }}
+                >
+                  {token.symbol.slice(0, 3)}
+                </ThemedText>
+              </View>
               <View style={styles.tokenLeft}>
                 <ThemedText type="smallBold">{token.symbol}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
@@ -162,9 +216,7 @@ export default function WalletScreen() {
                 </ThemedText>
                 <ThemedText
                   type="small"
-                  style={{
-                    color: up ? WalletColors.success : WalletColors.danger,
-                  }}
+                  style={{ color: up ? theme.success : theme.danger }}
                 >
                   {formatChange(token.change24h)}
                 </ThemedText>
@@ -191,9 +243,29 @@ export default function WalletScreen() {
               key={tx.hash}
               style={[
                 styles.txRow,
-                i < Math.min(transactions.length, 5) - 1 && styles.rowBorder,
+                i < Math.min(transactions.length, 5) - 1 && {
+                  borderBottomWidth: StyleSheet.hairlineWidth,
+                  borderBottomColor: theme.border,
+                },
               ]}
             >
+              <View
+                style={[
+                  styles.txTypeBadge,
+                  {
+                    backgroundColor: isSend ? theme.dangerBg : theme.successBg,
+                  },
+                ]}
+              >
+                <ThemedText
+                  style={{
+                    fontSize: 14,
+                    color: isSend ? theme.danger : theme.success,
+                  }}
+                >
+                  {isSend ? "↑" : "↓"}
+                </ThemedText>
+              </View>
               <View style={styles.txLeft}>
                 <ThemedText type="smallBold">
                   {isSend ? "Enviado" : "Recibido"}
@@ -204,9 +276,7 @@ export default function WalletScreen() {
               </View>
               <ThemedText
                 type="smallBold"
-                style={{
-                  color: isSend ? WalletColors.danger : WalletColors.success,
-                }}
+                style={{ color: isSend ? theme.danger : theme.success }}
               >
                 {isSend ? "-" : "+"}
                 {(parseInt(tx.value) / 1e18).toFixed(4)} ETH
@@ -215,12 +285,6 @@ export default function WalletScreen() {
           );
         })}
       </ThemedView>
-
-      <Pressable style={styles.disconnectBtn} onPress={disconnectWallet}>
-        <ThemedText type="small" style={{ color: WalletColors.danger }}>
-          Desconectar wallet
-        </ThemedText>
-      </Pressable>
     </ScrollView>
   );
 }
@@ -238,7 +302,6 @@ const styles = StyleSheet.create({
   heroTitle: { textAlign: "center" },
   heroSub: { textAlign: "center" },
   connectBtn: {
-    backgroundColor: "#111",
     borderRadius: 24,
     paddingHorizontal: Spacing.five,
     paddingVertical: Spacing.two + 4,
@@ -254,13 +317,26 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.three,
   },
   addressPill: {
-    backgroundColor: "#F0F0F3",
     borderRadius: 20,
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.one,
   },
-  balanceSection: { alignItems: "center", marginBottom: Spacing.four },
+  balanceSection: {
+    alignItems: "center",
+    marginBottom: Spacing.four,
+    gap: Spacing.one,
+  },
   balanceText: { fontSize: 44, letterSpacing: -1 },
+  networkBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+    marginTop: 4,
+  },
+  networkDot: { width: 6, height: 6, borderRadius: 3 },
   actions: {
     flexDirection: "row",
     justifyContent: "center",
@@ -284,23 +360,34 @@ const styles = StyleSheet.create({
   },
   tokenRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
     padding: Spacing.three,
+    gap: Spacing.two,
   },
+  tokenSymbolBadge: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  tokenLeft: { flex: 1, gap: 2 },
+  tokenRight: { alignItems: "flex-end", gap: 2 },
   txRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
     padding: Spacing.three,
+    gap: Spacing.two,
   },
-  rowBorder: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#E0E0E0",
+  txTypeBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
   },
-  tokenLeft: { gap: 2 },
-  tokenRight: { alignItems: "flex-end", gap: 2 },
-  txLeft: { gap: 2 },
+  txLeft: { flex: 1, gap: 2 },
   emptyText: { padding: Spacing.three, textAlign: "center" },
-  disconnectBtn: { alignItems: "center", paddingVertical: Spacing.three },
 });
