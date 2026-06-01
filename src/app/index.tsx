@@ -26,6 +26,7 @@ import {
   formatUSD,
   shortAddress,
 } from "@/utils/format";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function WalletScreen() {
   const dispatch = useAppDispatch();
@@ -53,7 +54,6 @@ export default function WalletScreen() {
     Alert.alert("Copiado", "Dirección copiada");
   };
 
-  // ─── Sin wallet ───────────────────────────────────────────────────────────
   if (!address) {
     return (
       <ThemedView style={styles.centered}>
@@ -73,12 +73,10 @@ export default function WalletScreen() {
     );
   }
 
-  // ─── Skeleton mientras carga por primera vez ──────────────────────────────
   if (loading && tokens.length === 0) {
     return <WalletScreenSkeleton />;
   }
 
-  // ─── Pantalla principal ───────────────────────────────────────────────────
   return (
     <ScrollView
       style={[styles.scroll, { backgroundColor: theme.background }]}
@@ -95,7 +93,6 @@ export default function WalletScreen() {
         />
       }
     >
-      {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + Spacing.three }]}>
         <ThemedText themeColor="textSecondary" type="small">
           Mi Wallet
@@ -113,7 +110,6 @@ export default function WalletScreen() {
         </Pressable>
       </View>
 
-      {/* Balance */}
       <View style={styles.balanceSection}>
         <ThemedText type="title" style={styles.balanceText}>
           {formatUSD(totalUSD)}
@@ -132,12 +128,11 @@ export default function WalletScreen() {
         </View>
       </View>
 
-      {/* Acciones */}
       <View style={styles.actions}>
         {[
-          { label: "Enviar", emoji: "↑", route: "/send" },
-          { label: "Recibir", emoji: "↓", route: "/receive" },
-          { label: "Historial", emoji: "⊙", route: "/history" },
+          { label: "Enviar", icon: "arrow-up", route: "/send" },
+          { label: "Recibir", icon: "arrow-down", route: "/receive" },
+          { label: "Historial", icon: "time-outline", route: "/history" },
         ].map((a) => (
           <Pressable
             key={a.label}
@@ -150,9 +145,7 @@ export default function WalletScreen() {
                 { backgroundColor: theme.backgroundElement },
               ]}
             >
-              <ThemedText style={[styles.actionEmoji, { color: theme.accent }]}>
-                {a.emoji}
-              </ThemedText>
+              <Ionicons name={a.icon as any} size={20} color={theme.accent} />
             </View>
             <ThemedText type="small" themeColor="textSecondary">
               {a.label}
@@ -161,7 +154,6 @@ export default function WalletScreen() {
         ))}
       </View>
 
-      {/* Tokens */}
       <ThemedText type="smallBold" style={styles.sectionTitle}>
         Mis tokens
       </ThemedText>
@@ -224,7 +216,6 @@ export default function WalletScreen() {
         )}
       </ThemedView>
 
-      {/* Actividad reciente */}
       <ThemedText type="smallBold" style={styles.sectionTitle}>
         Actividad reciente
       </ThemedText>
@@ -257,14 +248,11 @@ export default function WalletScreen() {
                     },
                   ]}
                 >
-                  <ThemedText
-                    style={{
-                      fontSize: 14,
-                      color: isSend ? theme.danger : theme.success,
-                    }}
-                  >
-                    {isSend ? "↑" : "↓"}
-                  </ThemedText>
+                  <Ionicons
+                    name={isSend ? "arrow-up" : "arrow-down"}
+                    size={14}
+                    color={isSend ? theme.danger : theme.success}
+                  />
                 </View>
                 <View style={styles.txLeft}>
                   <ThemedText type="smallBold">

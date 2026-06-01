@@ -17,13 +17,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Spacing } from "@/constants/theme";
-import { WalletColors } from "@/constants/wallet";
+import { useAppTheme } from "@/context/theme-context";
 import { useWallet } from "@/hooks/use-wallet";
 import { useAppSelector } from "@/store/hooks";
 import { formatUSD } from "@/utils/format";
 
 export default function SendScreen() {
   const insets = useSafeAreaInsets();
+  const { theme } = useAppTheme();
   const { sendETH } = useWallet();
   const { tokens } = useAppSelector((s) => s.wallet);
 
@@ -36,7 +37,6 @@ export default function SendScreen() {
     ? parseFloat(ethers.formatUnits(ethToken.balance, 18))
     : 0;
 
-  // ─── Validación básica ────────────────────────────────────────────────────
   const isValidAddress = ethers.isAddress(to.trim());
   const isValidAmount =
     parseFloat(amount) > 0 && parseFloat(amount) <= ethBalance;
@@ -47,10 +47,8 @@ export default function SendScreen() {
       ? parseFloat(amount) * ethToken.priceUSD
       : 0;
 
-  // ─── Enviar ───────────────────────────────────────────────────────────────
   const handleSend = async () => {
     if (!canSend) return;
-
     Alert.alert(
       "Confirmar envío",
       `Enviás ${amount} ETH (${formatUSD(usdValue)})\na ${to.slice(0, 6)}…${to.slice(-4)}`,
@@ -78,6 +76,10 @@ export default function SendScreen() {
       ],
     );
   };
+
+  // ─── Estilos dinámicos ────────────────────────────────────────────────────
+  const inputStyle = [styles.input, { color: theme.text }];
+  const inputErrorBorder = { borderColor: theme.danger, borderWidth: 1 };
 
   return (
     <ThemedView style={{ flex: 1 }}>
@@ -129,13 +131,13 @@ export default function SendScreen() {
             type="backgroundElement"
             style={[
               styles.inputWrap,
-              to.length > 0 && !isValidAddress && styles.inputError,
+              to.length > 0 && !isValidAddress && inputErrorBorder,
             ]}
           >
             <TextInput
-              style={styles.input}
+              style={inputStyle}
               placeholder="0x..."
-              placeholderTextColor="#999"
+              placeholderTextColor={theme.textSecondary}
               value={to}
               onChangeText={setTo}
               autoCapitalize="none"
@@ -148,7 +150,10 @@ export default function SendScreen() {
             )}
           </ThemedView>
           {to.length > 10 && !isValidAddress && (
-            <ThemedText type="small" style={styles.errorText}>
+            <ThemedText
+              type="small"
+              style={[styles.errorText, { color: theme.danger }]}
+            >
               Dirección inválida
             </ThemedText>
           )}
@@ -161,13 +166,13 @@ export default function SendScreen() {
             type="backgroundElement"
             style={[
               styles.inputWrap,
-              amount.length > 0 && !isValidAmount && styles.inputError,
+              amount.length > 0 && !isValidAmount && inputErrorBorder,
             ]}
           >
             <TextInput
-              style={styles.input}
+              style={inputStyle}
               placeholder="0.0"
-              placeholderTextColor="#999"
+              placeholderTextColor={theme.textSecondary}
               value={amount}
               onChangeText={setAmount}
               keyboardType="decimal-pad"
@@ -176,13 +181,12 @@ export default function SendScreen() {
               onPress={() => setAmount(ethBalance.toFixed(6))}
               style={styles.maxBtn}
             >
-              <ThemedText type="small" style={{ color: WalletColors.ethereum }}>
+              <ThemedText type="small" style={{ color: theme.accent }}>
                 MAX
               </ThemedText>
             </Pressable>
           </ThemedView>
 
-          {/* Equivalente en USD */}
           {usdValue > 0 && (
             <ThemedText
               type="small"
@@ -194,7 +198,10 @@ export default function SendScreen() {
           )}
 
           {amount.length > 0 && !isValidAmount && (
-            <ThemedText type="small" style={styles.errorText}>
+            <ThemedText
+              type="small"
+              style={[styles.errorText, { color: theme.danger }]}
+            >
               Saldo insuficiente
             </ThemedText>
           )}
@@ -208,15 +215,28 @@ export default function SendScreen() {
 
           {/* Botón enviar */}
           <Pressable
-            style={[styles.sendBtn, !canSend && styles.sendBtnDisabled]}
+            style={[
+              styles.sendBtn,
+              {
+                backgroundColor: canSend
+                  ? theme.accent
+                  : theme.backgroundElement,
+              },
+              !canSend && { opacity: 0.5 },
+            ]}
             onPress={handleSend}
             disabled={!canSend}
           >
             {sending ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <ThemedText style={styles.sendBtnText}>
-                {sending ? "Enviando…" : "Enviar ETH"}
+              <ThemedText
+                style={[
+                  styles.sendBtnText,
+                  { color: canSend ? "#fff" : theme.textSecondary },
+                ]}
+              >
+                Enviar ETH
               </ThemedText>
             )}
           </Pressable>
@@ -252,29 +272,26 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "transparent",
   },
-  inputError: { borderColor: WalletColors.danger },
   input: {
     flex: 1,
     fontSize: 15,
     paddingVertical: Spacing.three,
-    color: "#000",
+    // color se pasa como prop dinámico — NO hardcodear "#000"
   },
   clearBtn: { padding: Spacing.one },
   maxBtn: { padding: Spacing.one, paddingLeft: Spacing.two },
   usdEquiv: { marginTop: 4, marginLeft: 2 },
-  errorText: { color: WalletColors.danger, fontSize: 12, marginTop: 4 },
+  errorText: { fontSize: 12, marginTop: 4 },
   gasNote: {
     borderRadius: Spacing.two,
     padding: Spacing.three,
     marginTop: Spacing.four,
   },
   sendBtn: {
-    backgroundColor: "#111",
     borderRadius: 24,
     padding: Spacing.three + 2,
     alignItems: "center",
     marginTop: Spacing.four,
   },
-  sendBtnDisabled: { opacity: 0.4 },
-  sendBtnText: { color: "#fff", fontSize: 16, fontWeight: "600" },
+  sendBtnText: { fontSize: 16, fontWeight: "600" },
 });

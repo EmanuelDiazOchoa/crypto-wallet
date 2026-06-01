@@ -16,8 +16,7 @@ import { BottomTabInset, Spacing } from "@/constants/theme";
 import { useAppTheme } from "@/context/theme-context";
 import { useAppSelector } from "@/store/hooks";
 import { formatChange, formatUSD } from "@/utils/format";
-
-// ─── Tipos ────────────────────────────────────────────────────────────────────
+import { Ionicons } from "@expo/vector-icons";
 
 type PricePoint = { time: number; price: number };
 type Range = "1D" | "7D" | "30D";
@@ -34,8 +33,6 @@ const COINGECKO_IDS: Record<string, string> = {
   LINK: "chainlink",
 };
 
-// ─── Fetch histórico desde CoinGecko ─────────────────────────────────────────
-
 async function fetchPriceHistory(
   symbol: string,
   days: string,
@@ -51,8 +48,6 @@ async function fetchPriceHistory(
     price,
   }));
 }
-
-// ─── Gráfico SVG inline ───────────────────────────────────────────────────────
 
 function PriceChart({
   points,
@@ -73,17 +68,6 @@ function PriceChart({
   const toX = (i: number) => (i / (points.length - 1)) * width;
   const toY = (p: number) => height - ((p - min) / range) * (height - 10) - 5;
 
-  const pathD = points
-    .map(
-      (pt, i) =>
-        `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)},${toY(pt.price).toFixed(1)}`,
-    )
-    .join(" ");
-
-  const areaD = `${pathD} L${width},${height} L0,${height} Z`;
-
-  // Importar SVG via react-native-svg no está disponible, usar Image con data URI
-  // Alternativa: dibujar con Views
   return (
     <View style={{ height, overflow: "hidden" }}>
       {points.map((pt, i) => {
@@ -110,7 +94,6 @@ function PriceChart({
           />
         );
       })}
-      {/* Línea del último precio */}
       <View
         style={{
           position: "absolute",
@@ -126,8 +109,6 @@ function PriceChart({
   );
 }
 
-// ─── Pantalla principal ───────────────────────────────────────────────────────
-
 export default function TokenDetailScreen() {
   const { symbol } = useLocalSearchParams<{ symbol: string }>();
   const insets = useSafeAreaInsets();
@@ -135,7 +116,7 @@ export default function TokenDetailScreen() {
   const tokens = useAppSelector((s) => s.wallet.tokens);
   const token = tokens.find((t) => t.symbol === symbol);
 
-  const [range, setRange] = useState<Range>("7D");
+  const range: Range = "7D";
   const [history, setHistory] = useState<PricePoint[]>([]);
   const [loadingChart, setLoadingChart] = useState(false);
   const [chartError, setChartError] = useState(false);
@@ -158,9 +139,16 @@ export default function TokenDetailScreen() {
         <ThemedText>Token no encontrado</ThemedText>
         <Pressable
           onPress={() => router.back()}
-          style={{ marginTop: Spacing.three }}
+          style={{
+            marginTop: Spacing.three,
+            flexDirection: "row",
+            alignItems: "center",
+          }}
         >
-          <ThemedText style={{ color: theme.accent }}>← Volver</ThemedText>
+          <Ionicons name="chevron-back" size={20} color={theme.accent} />
+          <ThemedText style={{ color: theme.accent, marginLeft: 8 }}>
+            Volver
+          </ThemedText>
         </Pressable>
       </ThemedView>
     );
@@ -191,10 +179,9 @@ export default function TokenDetailScreen() {
           },
         ]}
       >
-        {/* Header */}
         <View style={styles.header}>
           <Pressable onPress={() => router.back()} style={styles.backBtn}>
-            <ThemedText style={styles.backArrow}>←</ThemedText>
+            <Ionicons name="chevron-back" size={24} color={theme.text} />
           </Pressable>
           <ThemedText type="subtitle" style={styles.title}>
             {token.symbol}
@@ -202,7 +189,6 @@ export default function TokenDetailScreen() {
           <View style={{ width: 40 }} />
         </View>
 
-        {/* Precio + cambio 24h */}
         <View style={styles.priceSection}>
           <ThemedText type="title" style={styles.price}>
             {formatUSD(token.priceUSD)}
@@ -225,40 +211,64 @@ export default function TokenDetailScreen() {
           </View>
         </View>
 
-        {/* Gráfico real */}
         <ThemedView type="backgroundElement" style={styles.chartCard}>
-          {/* Selector de rango */}
-          <View style={styles.rangeRow}>
-            {(Object.keys(RANGE_CONFIG) as Range[]).map((r) => (
-              <Pressable
-                key={r}
-                onPress={() => setRange(r)}
-                style={[
-                  styles.rangeBtn,
-                  { borderColor: range === r ? chartColor : theme.border },
-                  range === r && { backgroundColor: chartColor + "15" },
-                ]}
+          {/* Acciones */}
+          <View style={styles.actions}>
+            <Pressable
+              style={[styles.actionBtn, { backgroundColor: theme.accent }]}
+              onPress={() => router.push("/send")}
+            >
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
               >
-                <ThemedText
-                  type="small"
-                  style={{
-                    color: range === r ? chartColor : theme.textSecondary,
-                    fontWeight: range === r ? "700" : "400",
-                  }}
-                >
-                  {r}
+                <Ionicons name="arrow-up" size={16} color="#fff" />
+                <ThemedText style={[styles.actionBtnText, { marginLeft: 8 }]}>
+                  Enviar
                 </ThemedText>
-              </Pressable>
-            ))}
+              </View>
+            </Pressable>
+            <Pressable
+              style={[
+                styles.actionBtn,
+                {
+                  backgroundColor: theme.backgroundElement,
+                  borderWidth: 1,
+                  borderColor: theme.border,
+                },
+              ]}
+              onPress={() => router.push("/receive")}
+            >
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Ionicons name="arrow-down" size={16} color={theme.text} />
+                <ThemedText
+                  style={[
+                    styles.actionBtnText,
+                    { color: theme.text, marginLeft: 8 },
+                  ]}
+                >
+                  Recibir
+                </ThemedText>
+              </View>
+            </Pressable>
+          </View>
 
-            {/* Variación del rango */}
+          <View style={{ marginBottom: 12 }}>
             {rangeChange !== null && (
               <ThemedText
                 type="small"
                 style={{
                   color: rangeChange >= 0 ? theme.success : theme.danger,
                   fontWeight: "600",
-                  marginLeft: "auto",
                 }}
               >
                 {rangeChange >= 0 ? "+" : ""}
@@ -267,7 +277,6 @@ export default function TokenDetailScreen() {
             )}
           </View>
 
-          {/* Chart */}
           {loadingChart ? (
             <View style={styles.chartLoading}>
               <ActivityIndicator color={chartColor} />
@@ -285,7 +294,6 @@ export default function TokenDetailScreen() {
             <PriceChart points={history} color={chartColor} height={90} />
           )}
 
-          {/* Rango de precios */}
           {history.length >= 2 && !loadingChart && (
             <View style={styles.priceRange}>
               <ThemedText type="small" themeColor="textSecondary">
@@ -298,7 +306,6 @@ export default function TokenDetailScreen() {
           )}
         </ThemedView>
 
-        {/* Mi posición */}
         <ThemedText type="smallBold" style={styles.sectionTitle}>
           Mi posición
         </ThemedText>
@@ -345,7 +352,6 @@ export default function TokenDetailScreen() {
           </View>
         </ThemedView>
 
-        {/* Info del contrato */}
         <ThemedText type="smallBold" style={styles.sectionTitle}>
           Info
         </ThemedText>
@@ -388,31 +394,6 @@ export default function TokenDetailScreen() {
             <ThemedText type="smallBold">{token.decimals}</ThemedText>
           </View>
         </ThemedView>
-
-        {/* Acciones */}
-        <View style={styles.actions}>
-          <Pressable
-            style={[styles.actionBtn, { backgroundColor: theme.accent }]}
-            onPress={() => router.push("/send")}
-          >
-            <ThemedText style={styles.actionBtnText}>↑ Enviar</ThemedText>
-          </Pressable>
-          <Pressable
-            style={[
-              styles.actionBtn,
-              {
-                backgroundColor: theme.backgroundElement,
-                borderWidth: 1,
-                borderColor: theme.border,
-              },
-            ]}
-            onPress={() => router.push("/receive")}
-          >
-            <ThemedText style={[styles.actionBtnText, { color: theme.text }]}>
-              ↓ Recibir
-            </ThemedText>
-          </Pressable>
-        </View>
       </ScrollView>
     </ThemedView>
   );
@@ -427,7 +408,6 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.four,
   },
   backBtn: { width: 40, height: 40, justifyContent: "center" },
-  backArrow: { fontSize: 22 },
   title: { fontSize: 20, fontWeight: "600" },
   priceSection: {
     alignItems: "center",
@@ -444,18 +424,6 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.three,
     padding: Spacing.three,
     marginBottom: Spacing.four,
-  },
-  rangeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.one,
-    marginBottom: Spacing.two,
-  },
-  rangeBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-    borderWidth: 1,
   },
   chartLoading: {
     height: 90,

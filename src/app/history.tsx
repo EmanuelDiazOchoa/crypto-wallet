@@ -19,13 +19,12 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchTransactions } from "@/store/walletSlice";
 import { Transaction } from "@/types";
 import { formatTxDate, shortAddress } from "@/utils/format";
+import { Ionicons } from "@expo/vector-icons";
 
-// ─── Abre la tx en Etherscan ──────────────────────────────────────────────────
 function openEtherscan(hash: string) {
   Linking.openURL(`https://sepolia.etherscan.io/tx/${hash}`);
 }
 
-// ─── Badge de estado ──────────────────────────────────────────────────────────
 function TxStatusBadge({ status }: { status: Transaction["status"] }) {
   const { theme } = useAppTheme();
   const map = {
@@ -47,7 +46,6 @@ function TxStatusBadge({ status }: { status: Transaction["status"] }) {
   );
 }
 
-// ─── Pantalla ─────────────────────────────────────────────────────────────────
 export default function HistoryScreen() {
   const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
@@ -62,7 +60,6 @@ export default function HistoryScreen() {
     if (address) dispatch(fetchTransactions(address));
   };
 
-  // Skeleton en primera carga
   if (loading && transactions.length === 0) {
     return <HistoryScreenSkeleton />;
   }
@@ -85,10 +82,9 @@ export default function HistoryScreen() {
           />
         }
       >
-        {/* Header */}
         <View style={styles.header}>
           <Pressable onPress={() => router.back()} style={styles.backBtn}>
-            <ThemedText style={styles.backArrow}>←</ThemedText>
+            <Ionicons name="chevron-back" size={24} color={theme.text} />
           </Pressable>
           <ThemedText type="subtitle" style={styles.title}>
             Historial
@@ -96,7 +92,6 @@ export default function HistoryScreen() {
           <View style={{ width: 40 }} />
         </View>
 
-        {/* Sin transacciones */}
         {!loading && transactions.length === 0 && (
           <ThemedView type="backgroundElement" style={styles.emptyCard}>
             <ThemedText style={{ fontSize: 32, textAlign: "center" }}>
@@ -118,7 +113,6 @@ export default function HistoryScreen() {
           </ThemedView>
         )}
 
-        {/* Lista */}
         {transactions.length > 0 && (
           <ThemedView type="backgroundElement" style={styles.card}>
             {transactions.map((tx, i) => {
@@ -137,7 +131,6 @@ export default function HistoryScreen() {
                   onPress={() => openEtherscan(tx.hash)}
                   onLongPress={() => openEtherscan(tx.hash)}
                 >
-                  {/* Ícono tipo */}
                   <View
                     style={[
                       styles.txIcon,
@@ -148,17 +141,19 @@ export default function HistoryScreen() {
                       },
                     ]}
                   >
-                    <ThemedText
-                      style={{
-                        fontSize: 16,
-                        color: isSend ? theme.danger : theme.success,
-                      }}
-                    >
-                      {isSend ? "↑" : tx.type === "swap" ? "⇄" : "↓"}
-                    </ThemedText>
+                    <Ionicons
+                      name={
+                        isSend
+                          ? "arrow-up"
+                          : tx.type === "swap"
+                            ? "swap-horizontal"
+                            : "arrow-down"
+                      }
+                      size={16}
+                      color={isSend ? theme.danger : theme.success}
+                    />
                   </View>
 
-                  {/* Info */}
                   <View style={styles.txMiddle}>
                     <ThemedText type="smallBold">
                       {isSend
@@ -182,7 +177,6 @@ export default function HistoryScreen() {
                     </View>
                   </View>
 
-                  {/* Monto + link Etherscan */}
                   <View style={styles.txRight}>
                     <ThemedText
                       type="smallBold"
@@ -196,16 +190,25 @@ export default function HistoryScreen() {
                         ⛽ {tx.gasPriceGwei} Gwei
                       </ThemedText>
                     )}
-                    {/* Link a Etherscan */}
-                    <ThemedText
-                      style={{
-                        fontSize: 11,
-                        color: theme.accent,
-                        marginTop: 2,
-                      }}
+                    <View
+                      style={{ flexDirection: "row", alignItems: "center" }}
                     >
-                      Ver ↗
-                    </ThemedText>
+                      <ThemedText
+                        style={{
+                          fontSize: 11,
+                          color: theme.accent,
+                          marginTop: 2,
+                        }}
+                      >
+                        Ver
+                      </ThemedText>
+                      <Ionicons
+                        name="open-outline"
+                        size={12}
+                        color={theme.accent}
+                        style={{ marginLeft: 6, marginTop: 2 }}
+                      />
+                    </View>
                   </View>
                 </Pressable>
               );
