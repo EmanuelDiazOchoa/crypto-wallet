@@ -18,12 +18,15 @@ import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Spacing } from "@/constants/theme";
 import { WalletColors } from "@/constants/wallet";
+import { useAppTheme } from "@/context/theme-context";
 import { useWallet } from "@/hooks/use-wallet";
 import { useAppSelector } from "@/store/hooks";
 import { formatUSD } from "@/utils/format";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function SendScreen() {
   const insets = useSafeAreaInsets();
+  const { theme } = useAppTheme();
   const { sendETH } = useWallet();
   const { tokens } = useAppSelector((s) => s.wallet);
 
@@ -36,7 +39,6 @@ export default function SendScreen() {
     ? parseFloat(ethers.formatUnits(ethToken.balance, 18))
     : 0;
 
-  // ─── Validación básica ────────────────────────────────────────────────────
   const isValidAddress = ethers.isAddress(to.trim());
   const isValidAmount =
     parseFloat(amount) > 0 && parseFloat(amount) <= ethBalance;
@@ -47,7 +49,6 @@ export default function SendScreen() {
       ? parseFloat(amount) * ethToken.priceUSD
       : 0;
 
-  // ─── Enviar ───────────────────────────────────────────────────────────────
   const handleSend = async () => {
     if (!canSend) return;
 
@@ -95,10 +96,9 @@ export default function SendScreen() {
           ]}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Header */}
           <View style={styles.header}>
             <Pressable onPress={() => router.back()} style={styles.backBtn}>
-              <ThemedText style={styles.backArrow}>←</ThemedText>
+              <Ionicons name="chevron-back" size={24} color={theme.text} />
             </Pressable>
             <ThemedText type="subtitle" style={styles.title}>
               Enviar
@@ -106,7 +106,6 @@ export default function SendScreen() {
             <View style={{ width: 40 }} />
           </View>
 
-          {/* Balance disponible */}
           <ThemedView type="backgroundElement" style={styles.balanceCard}>
             <ThemedText type="small" themeColor="textSecondary">
               Disponible
@@ -121,7 +120,6 @@ export default function SendScreen() {
             )}
           </ThemedView>
 
-          {/* Dirección destino */}
           <ThemedText type="smallBold" style={styles.label}>
             Dirección destino
           </ThemedText>
@@ -153,7 +151,6 @@ export default function SendScreen() {
             </ThemedText>
           )}
 
-          {/* Monto */}
           <ThemedText type="smallBold" style={styles.label}>
             Monto (ETH)
           </ThemedText>
@@ -182,7 +179,6 @@ export default function SendScreen() {
             </Pressable>
           </ThemedView>
 
-          {/* Equivalente en USD */}
           {usdValue > 0 && (
             <ThemedText
               type="small"
@@ -199,14 +195,12 @@ export default function SendScreen() {
             </ThemedText>
           )}
 
-          {/* Nota de gas */}
           <ThemedView type="backgroundElement" style={styles.gasNote}>
             <ThemedText type="small" themeColor="textSecondary">
               ⛽ El gas se estima automáticamente antes de confirmar
             </ThemedText>
           </ThemedView>
 
-          {/* Botón enviar */}
           <Pressable
             style={[styles.sendBtn, !canSend && styles.sendBtnDisabled]}
             onPress={handleSend}

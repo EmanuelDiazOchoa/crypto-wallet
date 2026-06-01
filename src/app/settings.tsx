@@ -23,8 +23,7 @@ import {
 import { useWallet } from "@/hooks/use-wallet";
 import { useAppSelector } from "@/store/hooks";
 import { shortAddress } from "@/utils/format";
-
-// ─── Swatch de acento animado ─────────────────────────────────────────────────
+import { Ionicons } from "@expo/vector-icons";
 
 function AccentSwatch({
   accentKey,
@@ -75,8 +74,6 @@ function AccentSwatch({
   );
 }
 
-// ─── Fila genérica ────────────────────────────────────────────────────────────
-
 function SettingRow({
   label,
   sub,
@@ -113,8 +110,6 @@ function SettingRow({
     </View>
   );
 }
-
-// ─── Pantalla ─────────────────────────────────────────────────────────────────
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
@@ -167,7 +162,6 @@ export default function SettingsScreen() {
           Ajustes
         </ThemedText>
 
-        {/* ── APARIENCIA ── */}
         <ThemedText
           type="small"
           themeColor="textSecondary"
@@ -176,7 +170,6 @@ export default function SettingsScreen() {
           APARIENCIA
         </ThemedText>
         <ThemedView type="backgroundElement" style={styles.card}>
-          {/* Selector de acento */}
           <View style={styles.accentSection}>
             <ThemedText
               type="small"
@@ -201,7 +194,6 @@ export default function SettingsScreen() {
               ))}
             </View>
 
-            {/* Preview en vivo */}
             <Animated.View
               key={accentKey}
               entering={FadeIn.duration(200)}
@@ -234,7 +226,6 @@ export default function SettingsScreen() {
             </Animated.View>
           </View>
 
-          {/* Modo */}
           <View style={[styles.modeSection, { borderTopColor: theme.border }]}>
             <ThemedText
               type="small"
@@ -275,7 +266,6 @@ export default function SettingsScreen() {
           </View>
         </ThemedView>
 
-        {/* ── RED ── */}
         <ThemedText
           type="small"
           themeColor="textSecondary"
@@ -348,7 +338,6 @@ export default function SettingsScreen() {
               })}
             </View>
 
-            {/* Info de la red activa */}
             <View
               style={[
                 styles.networkInfo,
@@ -375,7 +364,6 @@ export default function SettingsScreen() {
           </View>
         </ThemedView>
 
-        {/* ── WALLET ── */}
         <ThemedText
           type="small"
           themeColor="textSecondary"
@@ -421,19 +409,26 @@ export default function SettingsScreen() {
                 onPress={() => router.push("/import-wallet" as any)}
                 style={[styles.pillBtn, { borderColor: theme.accent }]}
               >
-                <ThemedText
-                  type="small"
-                  style={{ color: theme.accent, fontWeight: "600" }}
-                >
-                  Importar →
-                </ThemedText>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <ThemedText
+                    type="small"
+                    style={{ color: theme.accent, fontWeight: "600" }}
+                  >
+                    Importar
+                  </ThemedText>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={16}
+                    color={theme.accent}
+                    style={{ marginLeft: 8 }}
+                  />
+                </View>
               </Pressable>
             }
             last
           />
         </ThemedView>
 
-        {/* ── SOBRE LA APP ── */}
         <ThemedText
           type="small"
           themeColor="textSecondary"
@@ -460,7 +455,6 @@ export default function SettingsScreen() {
           <SettingRow label="Versión" sub="1.0.0" right={null} last />
         </ThemedView>
 
-        {/* Desconectar */}
         <Pressable
           style={[styles.disconnectBtn, { borderColor: theme.danger + "50" }]}
           onPress={() =>

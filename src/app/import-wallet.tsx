@@ -1,15 +1,15 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    TextInput,
-    View,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -18,6 +18,7 @@ import { ThemedView } from "@/components/themed-view";
 import { Spacing } from "@/constants/theme";
 import { useAppTheme } from "@/context/theme-context";
 import { useWallet } from "@/hooks/use-wallet";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function ImportWalletScreen() {
   const insets = useSafeAreaInsets();
@@ -29,7 +30,6 @@ export default function ImportWalletScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Validación en tiempo real
   const isValid =
     privateKey.trim().length === 66 || privateKey.trim().length === 64;
 
@@ -66,10 +66,9 @@ export default function ImportWalletScreen() {
           ]}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Header */}
           <View style={styles.header}>
             <Pressable onPress={() => router.back()} style={styles.backBtn}>
-              <ThemedText style={styles.backArrow}>←</ThemedText>
+              <Ionicons name="chevron-back" size={24} color={theme.text} />
             </Pressable>
             <ThemedText type="subtitle" style={styles.title}>
               Importar wallet
@@ -77,7 +76,6 @@ export default function ImportWalletScreen() {
             <View style={{ width: 40 }} />
           </View>
 
-          {/* Info card */}
           <ThemedView
             type="backgroundElement"
             style={[styles.infoCard, { borderLeftColor: theme.accent }]}
@@ -95,7 +93,6 @@ export default function ImportWalletScreen() {
             </ThemedText>
           </ThemedView>
 
-          {/* Input */}
           <ThemedText type="smallBold" style={styles.label}>
             Clave privada
           </ThemedText>
@@ -132,7 +129,6 @@ export default function ImportWalletScreen() {
             </Pressable>
           </ThemedView>
 
-          {/* Indicador de longitud */}
           {privateKey.length > 0 && (
             <View style={styles.lengthRow}>
               <ThemedText
@@ -149,7 +145,6 @@ export default function ImportWalletScreen() {
             </View>
           )}
 
-          {/* Error */}
           {error.length > 0 && (
             <ThemedView
               style={[styles.errorBox, { backgroundColor: theme.dangerBg }]}
@@ -160,7 +155,6 @@ export default function ImportWalletScreen() {
             </ThemedView>
           )}
 
-          {/* Aviso de seguridad */}
           <ThemedView
             type="backgroundElement"
             style={[styles.warningCard, { borderColor: theme.danger + "40" }]}
@@ -184,7 +178,6 @@ export default function ImportWalletScreen() {
             </ThemedText>
           </ThemedView>
 
-          {/* Botón */}
           <Pressable
             style={[
               styles.importBtn,
@@ -213,11 +206,18 @@ export default function ImportWalletScreen() {
             )}
           </Pressable>
 
-          {/* O crear nueva */}
           <Pressable style={styles.newWalletBtn} onPress={() => router.back()}>
-            <ThemedText type="small" style={{ color: theme.accent }}>
-              Crear una wallet nueva en cambio →
-            </ThemedText>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <ThemedText type="small" style={{ color: theme.accent }}>
+                Crear una wallet nueva en cambio
+              </ThemedText>
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={theme.accent}
+                style={{ marginLeft: 8 }}
+              />
+            </View>
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>

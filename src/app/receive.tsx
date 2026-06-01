@@ -15,12 +15,12 @@ import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Spacing } from "@/constants/theme";
 import { WalletColors } from "@/constants/wallet";
+import { useAppTheme } from "@/context/theme-context";
 import { useAppSelector } from "@/store/hooks";
+import { Ionicons } from "@expo/vector-icons";
 
-// QR generado con una URL pública — sin dependencias nativas extra
 function QRImage({ value, size = 200 }: { value: string; size?: number }) {
   const url = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(value)}&bgcolor=ffffff&color=000000&margin=2`;
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { Image } = require("expo-image");
   return (
     <Image
@@ -33,6 +33,7 @@ function QRImage({ value, size = 200 }: { value: string; size?: number }) {
 
 export default function ReceiveScreen() {
   const insets = useSafeAreaInsets();
+  const { theme } = useAppTheme();
   const address = useAppSelector((s) => s.wallet.address) ?? "";
   const [copied, setCopied] = useState(false);
 
@@ -67,10 +68,9 @@ export default function ReceiveScreen() {
           },
         ]}
       >
-        {/* Header */}
         <View style={styles.header}>
           <Pressable onPress={() => router.back()} style={styles.backBtn}>
-            <ThemedText style={styles.backArrow}>←</ThemedText>
+            <Ionicons name="chevron-back" size={24} color={theme.text} />
           </Pressable>
           <ThemedText type="subtitle" style={styles.title}>
             Recibir
@@ -82,12 +82,10 @@ export default function ReceiveScreen() {
           Compartí tu dirección o QR para recibir tokens en Ethereum
         </ThemedText>
 
-        {/* QR */}
         <ThemedView type="backgroundElement" style={styles.qrCard}>
           <QRImage value={address} size={220} />
         </ThemedView>
 
-        {/* Red */}
         <View style={styles.networkBadge}>
           <View style={styles.networkDot} />
           <ThemedText type="small" style={{ color: WalletColors.success }}>
@@ -95,7 +93,6 @@ export default function ReceiveScreen() {
           </ThemedText>
         </View>
 
-        {/* Dirección */}
         <Pressable onPress={copyAddress} style={styles.addressBox}>
           <ThemedView type="backgroundElement" style={styles.addressInner}>
             <ThemedText
@@ -124,11 +121,14 @@ export default function ReceiveScreen() {
           </ThemedView>
         </Pressable>
 
-        {/* Acciones */}
         <View style={styles.actions}>
           <Pressable style={styles.actionBtn} onPress={copyAddress}>
             <ThemedView type="backgroundElement" style={styles.actionIcon}>
-              <ThemedText style={{ fontSize: 20 }}>⎘</ThemedText>
+              <Ionicons
+                name="copy-outline"
+                size={20}
+                color={WalletColors.ethereum}
+              />
             </ThemedView>
             <ThemedText type="small" themeColor="textSecondary">
               Copiar
@@ -137,7 +137,11 @@ export default function ReceiveScreen() {
 
           <Pressable style={styles.actionBtn} onPress={shareAddress}>
             <ThemedView type="backgroundElement" style={styles.actionIcon}>
-              <ThemedText style={{ fontSize: 20 }}>↗</ThemedText>
+              <Ionicons
+                name="share-outline"
+                size={20}
+                color={theme.textSecondary}
+              />
             </ThemedView>
             <ThemedText type="small" themeColor="textSecondary">
               Compartir
@@ -145,7 +149,6 @@ export default function ReceiveScreen() {
           </Pressable>
         </View>
 
-        {/* Aviso */}
         <ThemedView type="backgroundElement" style={styles.warning}>
           <ThemedText
             type="small"
