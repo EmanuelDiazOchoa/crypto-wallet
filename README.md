@@ -15,6 +15,7 @@ Wallet descentralizada construida con Expo Router y ethers.js. Conecta con Ether
 | Web3       | ethers.js 6                     |
 | Estado     | Redux Toolkit + React Redux     |
 | Navegación | Expo Router / React Navigation  |
+| Utilidades | react-native-get-random-values  |
 | APIs       | Alchemy API + Etherscan API     |
 | Seguridad  | expo-secure-store               |
 | Lenguaje   | TypeScript 5.9                  |
@@ -62,21 +63,42 @@ Escanear el QR con Expo Go (iOS/Android) o presionar `i` para iOS simulator.
 - **Historial on-chain** — transacciones reales via Etherscan API
 - **Precios en tiempo real** — CoinGecko API con variación 24h
 
+## Capturas de pantalla
+
+| Inicio                                                           | Enviar                                               | Recibir                                                  |
+| ---------------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------- |
+| ![Pantalla principal](assets/images/screenshots/home-screen.svg) | ![Enviar](assets/images/screenshots/send-screen.svg) | ![Recibir](assets/images/screenshots/receive-screen.svg) |
+
+| Historial                                                  | Ajustes                                                   |
+| ---------------------------------------------------------- | --------------------------------------------------------- |
+| ![Historial](assets/images/screenshots/history-screen.svg) | ![Ajustes](assets/images/screenshots/settings-screen.svg) |
+
+> Estas imágenes son placeholders; reemplázalas con capturas reales de cada pantalla del app.
+
 ## Git workflow y commits
 
 Usamos un flujo basado en ramas de feature y commits limpios:
 
 ```
-main          ← producción, siempre estable
-develop       ← integración
-feature/<nombre> ← rama por feature, PR hacia develop
+main               ← producción, siempre estable
+develop            ← integración
+feat/wallet-core   ← rama de feature para el core de wallet
+feat/theme-system  ← rama de feature para el sistema de temas
+feat/settings      ← rama de feature para ajustes y preferencias
 ```
 
 - `main` es la rama deployable.
 - `develop` es la integración de features en curso.
-- `feature/<nombre>` es una rama por feature o corrección.
+- `feat/<nombre>` es una rama por cada feature o corrección.
 
-Cada rama debe contener commits atómicos y descriptivos. Al crear PR, se recomienda squash merge para mantener el historial limpio.
+Ejemplos de ramas:
+
+
+- `feat/wallet-core` — lógica de wallet, saldo y sync on-chain.
+- `feat/theme-system` — onboarding de tema, modo oscuro y preferencias UI.
+- `feat/settings` — ajustes de usuario, seguridad y configuración.
+
+Cada rama debe contener commits atómicos y descriptivos. Al crear PR, se recomienda squash merge para mantener el historial limpio y claro.
 
 ## CI en GitHub Actions
 

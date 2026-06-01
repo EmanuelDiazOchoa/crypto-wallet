@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+  <rect width="900" height="600" fill="#0a0f24" rx="20"/>
+  <rect x="40" y="40" width="820" height="520" fill="#121a39" rx="20"/>
+  <text x="450" y="320" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="48" text-anchor="middle">Pantalla de Enviar</text>
+  <text x="450" y="380" fill="#8fa8ff" font-family="Arial, Helvetica, sans-serif" font-size="24" text-anchor="middle">Formulario de transacción</text>
+</svg>
