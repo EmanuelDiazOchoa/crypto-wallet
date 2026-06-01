@@ -23,7 +23,7 @@ Wallet descentralizada construida con Expo Router y ethers.js. Conecta con Ether
 
 ## Arquitectura
 
-```
+```text
 src/
 ├── app/                 # Rutas y pantallas Expo Router
 ├── components/          # Componentes reutilizables
@@ -79,7 +79,7 @@ Escanear el QR con Expo Go (iOS/Android) o presionar `i` para iOS simulator.
 
 Usamos un flujo basado en ramas de feature y commits limpios:
 
-```
+```text
 main               ← producción, siempre estable
 develop            ← integración
 feat/wallet-core   ← rama de feature para el core de wallet
@@ -93,8 +93,6 @@ feat/settings      ← rama de feature para ajustes y preferencias
 
 Ejemplos de ramas:
 
-
-- `feat/wallet-core` — lógica de wallet, saldo y sync on-chain.
 - `feat/theme-system` — onboarding de tema, modo oscuro y preferencias UI.
 - `feat/settings` — ajustes de usuario, seguridad y configuración.
 
