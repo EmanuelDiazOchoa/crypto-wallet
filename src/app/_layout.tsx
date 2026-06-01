@@ -8,6 +8,7 @@ import { Provider } from "react-redux";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import AppTabs from "@/components/app-tabs";
+import { NetworkProvider } from "@/context/network-context";
 import { ThemeProvider, useAppTheme } from "@/context/theme-context";
 import { store } from "@/store";
 import "../polyfills";
@@ -46,7 +47,9 @@ export default function RootLayout() {
   return (
     <Provider store={store}>
       <ThemeProvider>
-        <InnerLayout />
+        <NetworkProvider>
+          <InnerLayout />
+        </NetworkProvider>
       </ThemeProvider>
     </Provider>
   );

@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useEffect } from "react";
 import {
-  ActivityIndicator,
+  Linking,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -10,45 +10,32 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { HistoryScreenSkeleton } from "@/components/skeleton";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { BottomTabInset, Spacing } from "@/constants/theme";
-import { WalletColors } from "@/constants/wallet";
+import { useAppTheme } from "@/context/theme-context";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchTransactions } from "@/store/walletSlice";
 import { Transaction } from "@/types";
 import { formatTxDate, shortAddress } from "@/utils/format";
 
-function TxIcon({ type }: { type: Transaction["type"] }) {
-  const map = { send: "↑", receive: "↓", swap: "⇄", contract: "◎" };
-  const colors = {
-    send: WalletColors.danger,
-    receive: WalletColors.success,
-    swap: WalletColors.ethereum,
-    contract: WalletColors.chainlink,
-  };
-  return (
-    <ThemedView type="backgroundElement" style={styles.txIcon}>
-      <ThemedText style={{ fontSize: 18, color: colors[type] }}>
-        {map[type]}
-      </ThemedText>
-    </ThemedView>
-  );
+// ─── Abre la tx en Etherscan ──────────────────────────────────────────────────
+function openEtherscan(hash: string) {
+  Linking.openURL(`https://sepolia.etherscan.io/tx/${hash}`);
 }
 
+// ─── Badge de estado ──────────────────────────────────────────────────────────
 function TxStatusBadge({ status }: { status: Transaction["status"] }) {
+  const { theme } = useAppTheme();
   const map = {
     confirmed: {
       label: "Confirmada",
-      color: WalletColors.success,
-      bg: WalletColors.successBg,
+      color: theme.success,
+      bg: theme.successBg,
     },
-    pending: { label: "Pendiente", color: "#854F0B", bg: "#FAEEDA" },
-    failed: {
-      label: "Fallida",
-      color: WalletColors.danger,
-      bg: WalletColors.dangerBg,
-    },
+    pending: { label: "Pendiente", color: "#D97706", bg: "#FEF3C7" },
+    failed: { label: "Fallida", color: theme.danger, bg: theme.dangerBg },
   };
   const s = map[status];
   return (
@@ -60,9 +47,11 @@ function TxStatusBadge({ status }: { status: Transaction["status"] }) {
   );
 }
 
+// ─── Pantalla ─────────────────────────────────────────────────────────────────
 export default function HistoryScreen() {
   const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
+  const { theme } = useAppTheme();
   const { address, transactions, loading } = useAppSelector((s) => s.wallet);
 
   useEffect(() => {
@@ -72,6 +61,11 @@ export default function HistoryScreen() {
   const onRefresh = () => {
     if (address) dispatch(fetchTransactions(address));
   };
+
+  // Skeleton en primera carga
+  if (loading && transactions.length === 0) {
+    return <HistoryScreenSkeleton />;
+  }
 
   return (
     <ThemedView style={{ flex: 1 }}>
@@ -84,7 +78,11 @@ export default function HistoryScreen() {
           },
         ]}
         refreshControl={
-          <RefreshControl refreshing={loading} onRefresh={onRefresh} />
+          <RefreshControl
+            refreshing={loading}
+            onRefresh={onRefresh}
+            tintColor={theme.accent}
+          />
         }
       >
         {/* Header */}
@@ -97,14 +95,6 @@ export default function HistoryScreen() {
           </ThemedText>
           <View style={{ width: 40 }} />
         </View>
-
-        {/* Loading */}
-        {loading && transactions.length === 0 && (
-          <ActivityIndicator
-            color={WalletColors.success}
-            style={{ marginTop: Spacing.five }}
-          />
-        )}
 
         {/* Sin transacciones */}
         {!loading && transactions.length === 0 && (
@@ -135,15 +125,40 @@ export default function HistoryScreen() {
               const isSend = tx.type === "send";
               const ethValue = (parseInt(tx.value) / 1e18).toFixed(4);
               return (
-                <View
+                <Pressable
                   key={tx.hash}
                   style={[
                     styles.txRow,
-                    i < transactions.length - 1 && styles.rowBorder,
+                    i < transactions.length - 1 && {
+                      borderBottomWidth: StyleSheet.hairlineWidth,
+                      borderBottomColor: theme.border,
+                    },
                   ]}
+                  onPress={() => openEtherscan(tx.hash)}
+                  onLongPress={() => openEtherscan(tx.hash)}
                 >
-                  <TxIcon type={tx.type} />
+                  {/* Ícono tipo */}
+                  <View
+                    style={[
+                      styles.txIcon,
+                      {
+                        backgroundColor: isSend
+                          ? theme.dangerBg
+                          : theme.successBg,
+                      },
+                    ]}
+                  >
+                    <ThemedText
+                      style={{
+                        fontSize: 16,
+                        color: isSend ? theme.danger : theme.success,
+                      }}
+                    >
+                      {isSend ? "↑" : tx.type === "swap" ? "⇄" : "↓"}
+                    </ThemedText>
+                  </View>
 
+                  {/* Info */}
                   <View style={styles.txMiddle}>
                     <ThemedText type="smallBold">
                       {isSend
@@ -159,14 +174,7 @@ export default function HistoryScreen() {
                         ? `A ${shortAddress(tx.to)}`
                         : `De ${shortAddress(tx.from)}`}
                     </ThemedText>
-                    <View
-                      style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 6,
-                        marginTop: 4,
-                      }}
-                    >
+                    <View style={styles.txMeta}>
                       <TxStatusBadge status={tx.status} />
                       <ThemedText type="small" themeColor="textSecondary">
                         {formatTxDate(tx.timestamp)}
@@ -174,14 +182,11 @@ export default function HistoryScreen() {
                     </View>
                   </View>
 
+                  {/* Monto + link Etherscan */}
                   <View style={styles.txRight}>
                     <ThemedText
                       type="smallBold"
-                      style={{
-                        color: isSend
-                          ? WalletColors.danger
-                          : WalletColors.success,
-                      }}
+                      style={{ color: isSend ? theme.danger : theme.success }}
                     >
                       {isSend ? "-" : "+"}
                       {ethValue} ETH
@@ -191,8 +196,18 @@ export default function HistoryScreen() {
                         ⛽ {tx.gasPriceGwei} Gwei
                       </ThemedText>
                     )}
+                    {/* Link a Etherscan */}
+                    <ThemedText
+                      style={{
+                        fontSize: 11,
+                        color: theme.accent,
+                        marginTop: 2,
+                      }}
+                    >
+                      Ver ↗
+                    </ThemedText>
                   </View>
-                </View>
+                </Pressable>
               );
             })}
           </ThemedView>
@@ -203,8 +218,7 @@ export default function HistoryScreen() {
           themeColor="textSecondary"
           style={styles.footer}
         >
-          Mostrando las últimas {transactions.length} transacciones · Sepolia
-          testnet
+          {transactions.length} transacciones · Tocá una para ver en Etherscan
         </ThemedText>
       </ScrollView>
     </ThemedView>
@@ -235,10 +249,6 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     padding: Spacing.three,
   },
-  rowBorder: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#E0E0E0",
-  },
   txIcon: {
     width: 40,
     height: 40,
@@ -248,6 +258,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   txMiddle: { flex: 1 },
+  txMeta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
   txRight: { alignItems: "flex-end", gap: 2 },
   statusBadge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 10 },
   footer: { textAlign: "center", marginTop: Spacing.four },

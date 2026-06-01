@@ -2,7 +2,6 @@ import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
 import { useEffect } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Platform,
   Pressable,
@@ -13,6 +12,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { WalletScreenSkeleton } from "@/components/skeleton";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { BottomTabInset, Spacing } from "@/constants/theme";
@@ -34,7 +34,7 @@ export default function WalletScreen() {
   const { address, tokens, transactions, totalUSD, loading } = useAppSelector(
     (s) => s.wallet,
   );
-  const { connectWallet, disconnectWallet } = useWallet();
+  const { connectWallet } = useWallet();
 
   useEffect(() => {
     connectWallet();
@@ -53,6 +53,7 @@ export default function WalletScreen() {
     Alert.alert("Copiado", "Dirección copiada");
   };
 
+  // ─── Sin wallet ───────────────────────────────────────────────────────────
   if (!address) {
     return (
       <ThemedView style={styles.centered}>
@@ -72,6 +73,12 @@ export default function WalletScreen() {
     );
   }
 
+  // ─── Skeleton mientras carga por primera vez ──────────────────────────────
+  if (loading && tokens.length === 0) {
+    return <WalletScreenSkeleton />;
+  }
+
+  // ─── Pantalla principal ───────────────────────────────────────────────────
   return (
     <ScrollView
       style={[styles.scroll, { backgroundColor: theme.background }]}
@@ -106,36 +113,26 @@ export default function WalletScreen() {
         </Pressable>
       </View>
 
-      {/* Balance — el color del acento se aplica al total */}
+      {/* Balance */}
       <View style={styles.balanceSection}>
-        {loading ? (
-          <ActivityIndicator
-            color={theme.accent}
-            size="large"
-            style={{ marginVertical: 16 }}
+        <ThemedText type="title" style={styles.balanceText}>
+          {formatUSD(totalUSD)}
+        </ThemedText>
+        <View
+          style={[styles.networkBadge, { backgroundColor: theme.accentBg }]}
+        >
+          <View
+            style={[styles.networkDot, { backgroundColor: theme.accent }]}
           />
-        ) : (
-          <>
-            <ThemedText type="title" style={styles.balanceText}>
-              {formatUSD(totalUSD)}
-            </ThemedText>
-            <View
-              style={[styles.networkBadge, { backgroundColor: theme.accentBg }]}
-            >
-              <View
-                style={[styles.networkDot, { backgroundColor: theme.accent }]}
-              />
-              <ThemedText
-                style={{ fontSize: 12, color: theme.accent, fontWeight: "500" }}
-              >
-                Ethereum · Sepolia
-              </ThemedText>
-            </View>
-          </>
-        )}
+          <ThemedText
+            style={{ fontSize: 12, color: theme.accent, fontWeight: "500" }}
+          >
+            Ethereum · Sepolia
+          </ThemedText>
+        </View>
       </View>
 
-      {/* Acciones — botones con acento */}
+      {/* Acciones */}
       <View style={styles.actions}>
         {[
           { label: "Enviar", emoji: "↑", route: "/send" },
@@ -169,61 +166,62 @@ export default function WalletScreen() {
         Mis tokens
       </ThemedText>
       <ThemedView type="backgroundElement" style={styles.card}>
-        {tokens.length === 0 && !loading && (
+        {tokens.length === 0 ? (
           <ThemedText themeColor="textSecondary" style={styles.emptyText}>
             Sin tokens en esta wallet
           </ThemedText>
-        )}
-        {tokens.map((token, i) => {
-          const up = token.change24h >= 0;
-          return (
-            <Pressable
-              key={token.symbol}
-              style={[
-                styles.tokenRow,
-                i < tokens.length - 1 && {
-                  borderBottomWidth: StyleSheet.hairlineWidth,
-                  borderBottomColor: theme.border,
-                },
-              ]}
-              onPress={() => router.push(`/token/${token.symbol}` as any)}
-            >
-              <View
+        ) : (
+          tokens.map((token, i) => {
+            const up = token.change24h >= 0;
+            return (
+              <Pressable
+                key={token.symbol}
                 style={[
-                  styles.tokenSymbolBadge,
-                  { backgroundColor: theme.accentBg },
+                  styles.tokenRow,
+                  i < tokens.length - 1 && {
+                    borderBottomWidth: StyleSheet.hairlineWidth,
+                    borderBottomColor: theme.border,
+                  },
                 ]}
+                onPress={() => router.push(`/token/${token.symbol}` as any)}
               >
-                <ThemedText
-                  style={{
-                    fontSize: 13,
-                    fontWeight: "700",
-                    color: theme.accent,
-                  }}
+                <View
+                  style={[
+                    styles.tokenSymbolBadge,
+                    { backgroundColor: theme.accentBg },
+                  ]}
                 >
-                  {token.symbol.slice(0, 3)}
-                </ThemedText>
-              </View>
-              <View style={styles.tokenLeft}>
-                <ThemedText type="smallBold">{token.symbol}</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {token.name}
-                </ThemedText>
-              </View>
-              <View style={styles.tokenRight}>
-                <ThemedText type="smallBold">
-                  {formatUSD(token.balanceUSD)}
-                </ThemedText>
-                <ThemedText
-                  type="small"
-                  style={{ color: up ? theme.success : theme.danger }}
-                >
-                  {formatChange(token.change24h)}
-                </ThemedText>
-              </View>
-            </Pressable>
-          );
-        })}
+                  <ThemedText
+                    style={{
+                      fontSize: 13,
+                      fontWeight: "700",
+                      color: theme.accent,
+                    }}
+                  >
+                    {token.symbol.slice(0, 3)}
+                  </ThemedText>
+                </View>
+                <View style={styles.tokenLeft}>
+                  <ThemedText type="smallBold">{token.symbol}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {token.name}
+                  </ThemedText>
+                </View>
+                <View style={styles.tokenRight}>
+                  <ThemedText type="smallBold">
+                    {formatUSD(token.balanceUSD)}
+                  </ThemedText>
+                  <ThemedText
+                    type="small"
+                    style={{ color: up ? theme.success : theme.danger }}
+                  >
+                    {formatChange(token.change24h)}
+                  </ThemedText>
+                </View>
+              </Pressable>
+            );
+          })
+        )}
       </ThemedView>
 
       {/* Actividad reciente */}
@@ -231,59 +229,62 @@ export default function WalletScreen() {
         Actividad reciente
       </ThemedText>
       <ThemedView type="backgroundElement" style={styles.card}>
-        {transactions.length === 0 && !loading && (
+        {transactions.length === 0 ? (
           <ThemedText themeColor="textSecondary" style={styles.emptyText}>
             Sin transacciones
           </ThemedText>
-        )}
-        {transactions.slice(0, 5).map((tx, i) => {
-          const isSend = tx.type === "send";
-          return (
-            <View
-              key={tx.hash}
-              style={[
-                styles.txRow,
-                i < Math.min(transactions.length, 5) - 1 && {
-                  borderBottomWidth: StyleSheet.hairlineWidth,
-                  borderBottomColor: theme.border,
-                },
-              ]}
-            >
+        ) : (
+          transactions.slice(0, 5).map((tx, i) => {
+            const isSend = tx.type === "send";
+            return (
               <View
+                key={tx.hash}
                 style={[
-                  styles.txTypeBadge,
-                  {
-                    backgroundColor: isSend ? theme.dangerBg : theme.successBg,
+                  styles.txRow,
+                  i < Math.min(transactions.length, 5) - 1 && {
+                    borderBottomWidth: StyleSheet.hairlineWidth,
+                    borderBottomColor: theme.border,
                   },
                 ]}
               >
-                <ThemedText
-                  style={{
-                    fontSize: 14,
-                    color: isSend ? theme.danger : theme.success,
-                  }}
+                <View
+                  style={[
+                    styles.txTypeBadge,
+                    {
+                      backgroundColor: isSend
+                        ? theme.dangerBg
+                        : theme.successBg,
+                    },
+                  ]}
                 >
-                  {isSend ? "↑" : "↓"}
+                  <ThemedText
+                    style={{
+                      fontSize: 14,
+                      color: isSend ? theme.danger : theme.success,
+                    }}
+                  >
+                    {isSend ? "↑" : "↓"}
+                  </ThemedText>
+                </View>
+                <View style={styles.txLeft}>
+                  <ThemedText type="smallBold">
+                    {isSend ? "Enviado" : "Recibido"}
+                  </ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {formatTxDate(tx.timestamp)}
+                  </ThemedText>
+                </View>
+                <ThemedText
+                  type="smallBold"
+                  style={{ color: isSend ? theme.danger : theme.success }}
+                >
+                  {isSend ? "-" : "+"}
+                  {(parseInt(tx.value) / 1e18).toFixed(4)} ETH
                 </ThemedText>
               </View>
-              <View style={styles.txLeft}>
-                <ThemedText type="smallBold">
-                  {isSend ? "Enviado" : "Recibido"}
-                </ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {formatTxDate(tx.timestamp)}
-                </ThemedText>
-              </View>
-              <ThemedText
-                type="smallBold"
-                style={{ color: isSend ? theme.danger : theme.success }}
-              >
-                {isSend ? "-" : "+"}
-                {(parseInt(tx.value) / 1e18).toFixed(4)} ETH
-              </ThemedText>
-            </View>
-          );
-        })}
+            );
+          })
+        )}
       </ThemedView>
     </ScrollView>
   );

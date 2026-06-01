@@ -1,35 +1,30 @@
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
 import { useState } from "react";
-import {
-    Alert,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    View
-} from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, {
-    FadeIn,
-    useAnimatedStyle,
-    useSharedValue,
-    withSpring,
+  FadeIn,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { BottomTabInset, Spacing } from "@/constants/theme";
+import { NETWORKS, NetworkKey, useNetwork } from "@/context/network-context";
 import {
-    ACCENTS,
-    AccentKey,
-    ColorMode,
-    useAppTheme,
+  ACCENTS,
+  AccentKey,
+  ColorMode,
+  useAppTheme,
 } from "@/context/theme-context";
 import { useWallet } from "@/hooks/use-wallet";
 import { useAppSelector } from "@/store/hooks";
 import { shortAddress } from "@/utils/format";
 
-// ─── Selector de acento animado ───────────────────────────────────────────────
+// ─── Swatch de acento animado ─────────────────────────────────────────────────
 
 function AccentSwatch({
   accentKey,
@@ -42,23 +37,22 @@ function AccentSwatch({
 }) {
   const accent = ACCENTS[accentKey];
   const scale = useSharedValue(1);
-
-  const animStyle = useAnimatedStyle(() => ({
+  const anim = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
 
-  const handlePress = () => {
-    scale.value = withSpring(0.85, {}, () => {
-      scale.value = withSpring(1);
-    });
-    onPress();
-  };
-
   return (
-    <Pressable onPress={handlePress}>
+    <Pressable
+      onPress={() => {
+        scale.value = withSpring(0.82, {}, () => {
+          scale.value = withSpring(1);
+        });
+        onPress();
+      }}
+    >
       <Animated.View
         style={[
-          animStyle,
+          anim,
           styles.swatchOuter,
           selected && { borderColor: accent.color, borderWidth: 2.5 },
         ]}
@@ -67,7 +61,7 @@ function AccentSwatch({
         {selected && (
           <Animated.View
             entering={FadeIn.duration(150)}
-            style={[styles.swatchCheck]}
+            style={styles.swatchCheck}
           >
             <ThemedText
               style={{ color: "#fff", fontSize: 12, fontWeight: "700" }}
@@ -81,20 +75,30 @@ function AccentSwatch({
   );
 }
 
-// ─── Fila de setting ─────────────────────────────────────────────────────────
+// ─── Fila genérica ────────────────────────────────────────────────────────────
 
 function SettingRow({
   label,
   sub,
   right,
+  last,
 }: {
   label: string;
   sub?: string;
   right: React.ReactNode;
+  last?: boolean;
 }) {
   const { theme } = useAppTheme();
   return (
-    <View style={[styles.settingRow, { borderBottomColor: theme.border }]}>
+    <View
+      style={[
+        styles.settingRow,
+        !last && {
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderBottomColor: theme.border,
+        },
+      ]}
+    >
       <View style={{ flex: 1, gap: 2 }}>
         <ThemedText type="small" style={{ fontWeight: "500" }}>
           {label}
@@ -110,12 +114,13 @@ function SettingRow({
   );
 }
 
-// ─── Pantalla principal ───────────────────────────────────────────────────────
+// ─── Pantalla ─────────────────────────────────────────────────────────────────
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const { theme, accentKey, colorMode, setAccent, setColorMode } =
     useAppTheme();
+  const { network, networkKey, setNetwork } = useNetwork();
   const { disconnectWallet } = useWallet();
   const address = useAppSelector((s) => s.wallet.address) ?? "";
   const [copied, setCopied] = useState(false);
@@ -126,17 +131,17 @@ export default function SettingsScreen() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleDisconnect = () => {
+  const handleNetworkChange = (key: NetworkKey) => {
+    if (key === networkKey) return;
+    const net = NETWORKS[key];
     Alert.alert(
-      "Desconectar wallet",
-      "¿Estás seguro? Vas a necesitar tu clave privada para volver a conectarte.",
+      `Cambiar a ${net.label}`,
+      net.isTestnet
+        ? "Sepolia es una testnet gratuita. Los fondos no tienen valor real."
+        : "⚠️ Mainnet usa ETH real. Los fondos tienen valor real. Asegurate de usar la wallet correcta.",
       [
         { text: "Cancelar", style: "cancel" },
-        {
-          text: "Desconectar",
-          style: "destructive",
-          onPress: disconnectWallet,
-        },
+        { text: `Usar ${net.label}`, onPress: () => setNetwork(key) },
       ],
     );
   };
@@ -158,12 +163,11 @@ export default function SettingsScreen() {
           },
         ]}
       >
-        {/* Header */}
         <ThemedText type="subtitle" style={styles.pageTitle}>
           Ajustes
         </ThemedText>
 
-        {/* ── Apariencia ── */}
+        {/* ── APARIENCIA ── */}
         <ThemedText
           type="small"
           themeColor="textSecondary"
@@ -214,24 +218,23 @@ export default function SettingsScreen() {
               />
               <ThemedText
                 type="small"
-                style={{ color: theme.accent, fontWeight: "600" }}
+                style={{ color: theme.accent, fontWeight: "600", flex: 1 }}
               >
-                {ACCENTS[accentKey].label} — {theme.accent}
+                {ACCENTS[accentKey].label} · {theme.accent}
               </ThemedText>
-              <Pressable
-                style={[styles.previewBtn, { backgroundColor: theme.accent }]}
-                onPress={() => {}}
+              <View
+                style={[styles.previewPill, { backgroundColor: theme.accent }]}
               >
                 <ThemedText
                   style={{ color: "#fff", fontSize: 11, fontWeight: "600" }}
                 >
                   Muestra
                 </ThemedText>
-              </Pressable>
+              </View>
             </Animated.View>
           </View>
 
-          {/* Modo claro/oscuro */}
+          {/* Modo */}
           <View style={[styles.modeSection, { borderTopColor: theme.border }]}>
             <ThemedText
               type="small"
@@ -272,7 +275,107 @@ export default function SettingsScreen() {
           </View>
         </ThemedView>
 
-        {/* ── Wallet ── */}
+        {/* ── RED ── */}
+        <ThemedText
+          type="small"
+          themeColor="textSecondary"
+          style={styles.sectionLabel}
+        >
+          RED
+        </ThemedText>
+        <ThemedView type="backgroundElement" style={styles.card}>
+          <View style={styles.networkSection}>
+            <ThemedText
+              type="small"
+              style={{ fontWeight: "500", marginBottom: Spacing.two }}
+            >
+              Red activa
+            </ThemedText>
+
+            <View style={styles.networkRow}>
+              {(Object.keys(NETWORKS) as NetworkKey[]).map((key) => {
+                const net = NETWORKS[key];
+                const selected = networkKey === key;
+                return (
+                  <Pressable
+                    key={key}
+                    onPress={() => handleNetworkChange(key)}
+                    style={[
+                      styles.networkBtn,
+                      { borderColor: selected ? net.color : theme.border },
+                      selected && { backgroundColor: net.color + "15" },
+                    ]}
+                  >
+                    <ThemedText style={{ fontSize: 24 }}>
+                      {net.emoji}
+                    </ThemedText>
+                    <ThemedText
+                      type="smallBold"
+                      style={{ color: selected ? net.color : theme.text }}
+                    >
+                      {net.label}
+                    </ThemedText>
+                    <View
+                      style={[
+                        styles.testnetBadge,
+                        {
+                          backgroundColor: net.isTestnet
+                            ? "#FEF3C7"
+                            : "#E1F5EE",
+                        },
+                      ]}
+                    >
+                      <ThemedText
+                        style={{
+                          fontSize: 10,
+                          fontWeight: "600",
+                          color: net.isTestnet ? "#D97706" : "#1D9E75",
+                        }}
+                      >
+                        {net.isTestnet ? "Testnet" : "Mainnet"}
+                      </ThemedText>
+                    </View>
+                    {selected && (
+                      <View
+                        style={[
+                          styles.selectedDot,
+                          { backgroundColor: net.color },
+                        ]}
+                      />
+                    )}
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {/* Info de la red activa */}
+            <View
+              style={[
+                styles.networkInfo,
+                {
+                  backgroundColor: network.color + "10",
+                  borderColor: network.color + "30",
+                },
+              ]}
+            >
+              <View
+                style={[
+                  styles.networkActiveDot,
+                  { backgroundColor: network.color },
+                ]}
+              />
+              <ThemedText
+                type="small"
+                style={{ color: network.color, fontWeight: "500", flex: 1 }}
+              >
+                Conectado a {network.label}{" "}
+                {network.isTestnet ? "— Fondos sin valor real" : "— ETH real"}
+              </ThemedText>
+            </View>
+          </View>
+        </ThemedView>
+
+        {/* ── WALLET ── */}
         <ThemedText
           type="small"
           themeColor="textSecondary"
@@ -299,31 +402,38 @@ export default function SettingsScreen() {
             }
           />
           <SettingRow
-            label="Red"
-            sub="Ethereum Sepolia testnet"
+            label="Red actual"
+            sub={`${network.emoji} ${network.label} · ${network.isTestnet ? "Testnet" : "Mainnet"}`}
             right={
               <View
-                style={[styles.networkDot, { backgroundColor: theme.success }]}
+                style={[
+                  styles.networkStatusDot,
+                  { backgroundColor: network.color },
+                ]}
               />
             }
           />
           <SettingRow
             label="Importar wallet"
-            sub="Usar una clave privada existente"
+            sub="Usá una clave privada existente"
             right={
               <Pressable
                 onPress={() => router.push("/import-wallet" as any)}
-                style={[styles.pillBtn, { borderColor: theme.border }]}
+                style={[styles.pillBtn, { borderColor: theme.accent }]}
               >
-                <ThemedText type="small" themeColor="textSecondary">
+                <ThemedText
+                  type="small"
+                  style={{ color: theme.accent, fontWeight: "600" }}
+                >
                   Importar →
                 </ThemedText>
               </Pressable>
             }
+            last
           />
         </ThemedView>
 
-        {/* ── Sobre la app ── */}
+        {/* ── SOBRE LA APP ── */}
         <ThemedText
           type="small"
           themeColor="textSecondary"
@@ -334,17 +444,39 @@ export default function SettingsScreen() {
         <ThemedView type="backgroundElement" style={styles.card}>
           <SettingRow
             label="Stack"
-            sub="React Native · Expo 55 · ethers.js v6"
+            sub="React Native · Expo 55 · ethers.js v6 · Redux Toolkit"
             right={null}
           />
-          <SettingRow label="Red" sub="Sepolia testnet" right={null} />
-          <SettingRow label="Versión" sub="1.0.0" right={null} />
+          <SettingRow
+            label="Web3"
+            sub="Alchemy API · CoinGecko · Etherscan"
+            right={null}
+          />
+          <SettingRow
+            label="Seguridad"
+            sub="expo-secure-store · clave privada cifrada en dispositivo"
+            right={null}
+          />
+          <SettingRow label="Versión" sub="1.0.0" right={null} last />
         </ThemedView>
 
         {/* Desconectar */}
         <Pressable
           style={[styles.disconnectBtn, { borderColor: theme.danger + "50" }]}
-          onPress={handleDisconnect}
+          onPress={() =>
+            Alert.alert(
+              "Desconectar wallet",
+              "¿Estás seguro? Necesitás tu clave privada para volver a conectarte.",
+              [
+                { text: "Cancelar", style: "cancel" },
+                {
+                  text: "Desconectar",
+                  style: "destructive",
+                  onPress: disconnectWallet,
+                },
+              ],
+            )
+          }
         >
           <ThemedText
             type="small"
@@ -384,7 +516,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 2,
     borderColor: "transparent",
-    backgroundColor: "transparent",
   },
   swatchInner: { width: 32, height: 32, borderRadius: 16 },
   swatchCheck: {
@@ -402,12 +533,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   accentDot: { width: 8, height: 8, borderRadius: 4 },
-  previewBtn: {
-    marginLeft: "auto",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
+  previewPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
   modeSection: {
     padding: Spacing.three,
     borderTopWidth: StyleSheet.hairlineWidth,
@@ -421,12 +547,33 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
   },
+  networkSection: { padding: Spacing.three },
+  networkRow: { flexDirection: "row", gap: Spacing.two },
+  networkBtn: {
+    flex: 1,
+    borderRadius: Spacing.three,
+    borderWidth: 1.5,
+    padding: Spacing.three,
+    alignItems: "center",
+    gap: 6,
+  },
+  testnetBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
+  selectedDot: { width: 8, height: 8, borderRadius: 4 },
+  networkInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: Spacing.three,
+    borderRadius: Spacing.two,
+    padding: Spacing.two,
+    borderWidth: 1,
+  },
+  networkActiveDot: { width: 8, height: 8, borderRadius: 4 },
   settingRow: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.three,
-    borderBottomWidth: StyleSheet.hairlineWidth,
     gap: Spacing.two,
   },
   pillBtn: {
@@ -435,7 +582,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
     paddingVertical: 5,
   },
-  networkDot: { width: 10, height: 10, borderRadius: 5 },
+  networkStatusDot: { width: 10, height: 10, borderRadius: 5 },
   disconnectBtn: {
     marginTop: Spacing.four,
     borderRadius: Spacing.two,
