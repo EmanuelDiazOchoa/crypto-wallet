@@ -4,11 +4,11 @@ import { useEffect } from "react";
 import {
   Alert,
   Platform,
+  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
-  View
+  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -28,40 +28,6 @@ import {
   formatUSD,
   shortAddress,
 } from "@/utils/format";
-
-// ─── Botón de acción (Enviar / Recibir / Historial) ───────────────────────────
-function ActionButton({
-  label,
-  emoji,
-  onPress,
-}: {
-  label: string;
-  emoji: string;
-  onPress: () => void;
-}) {
-  const { theme } = useAppTheme();
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.7}
-      style={styles.actionBtn}
-    >
-      <View
-        style={[
-          styles.actionIcon,
-          { backgroundColor: theme.backgroundElement },
-        ]}
-      >
-        <ThemedText style={{ fontSize: 20, color: theme.accent }}>
-          {emoji}
-        </ThemedText>
-      </View>
-      <ThemedText type="small" themeColor="textSecondary">
-        {label}
-      </ThemedText>
-    </TouchableOpacity>
-  );
-}
 
 export default function WalletScreen() {
   const dispatch = useAppDispatch();
@@ -90,7 +56,11 @@ export default function WalletScreen() {
     Alert.alert("Copiado", "Dirección copiada al portapapeles");
   };
 
-  // ─── Sin wallet ─────────────────────────────────────────────────────────
+  const goTo = (path: string) => {
+    // navigate en lugar de push — compatible con NativeTabs
+    router.navigate(path as any);
+  };
+
   if (!address) {
     return (
       <ThemedView style={styles.centered}>
@@ -100,23 +70,21 @@ export default function WalletScreen() {
         <ThemedText themeColor="textSecondary" style={styles.heroSub}>
           Tu wallet Web3 en Ethereum
         </ThemedText>
-        <TouchableOpacity
-          activeOpacity={0.8}
+        <Pressable
           style={[styles.connectBtn, { backgroundColor: theme.accent }]}
           onPress={connectWallet}
+          hitSlop={12}
         >
           <ThemedText style={styles.connectBtnText}>Conectar wallet</ThemedText>
-        </TouchableOpacity>
+        </Pressable>
       </ThemedView>
     );
   }
 
-  // ─── Skeleton primera carga ──────────────────────────────────────────────
   if (loading && tokens.length === 0) {
     return <WalletScreenSkeleton />;
   }
 
-  // ─── Pantalla principal ──────────────────────────────────────────────────
   return (
     <ScrollView
       style={[styles.scroll, { backgroundColor: theme.background }]}
@@ -138,9 +106,9 @@ export default function WalletScreen() {
         <ThemedText themeColor="textSecondary" type="small">
           Mi Wallet
         </ThemedText>
-        <TouchableOpacity
+        <Pressable
           onPress={copyAddress}
-          activeOpacity={0.7}
+          hitSlop={8}
           style={[
             styles.addressPill,
             { backgroundColor: theme.backgroundElement },
@@ -149,7 +117,7 @@ export default function WalletScreen() {
           <ThemedText type="small" themeColor="textSecondary">
             {shortAddress(address)}
           </ThemedText>
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {/* Balance */}
@@ -171,23 +139,37 @@ export default function WalletScreen() {
         </View>
       </View>
 
-      {/* Acciones — TouchableOpacity para mejor respuesta táctil */}
+      {/* Acciones */}
       <View style={styles.actions}>
-        <ActionButton
-          label="Enviar"
-          emoji="↑"
-          onPress={() => router.push("/send")}
-        />
-        <ActionButton
-          label="Recibir"
-          emoji="↓"
-          onPress={() => router.push("/receive")}
-        />
-        <ActionButton
-          label="Historial"
-          emoji="⏱"
-          onPress={() => router.push("/history")}
-        />
+        {[
+          { label: "Enviar", emoji: "↑", path: "/send" },
+          { label: "Recibir", emoji: "↓", path: "/receive" },
+          { label: "Historial", emoji: "⏱", path: "/history" },
+        ].map((a) => (
+          <Pressable
+            key={a.label}
+            onPress={() => goTo(a.path)}
+            hitSlop={12}
+            style={({ pressed }) => [
+              styles.actionBtn,
+              pressed && { opacity: 0.6 },
+            ]}
+          >
+            <View
+              style={[
+                styles.actionIcon,
+                { backgroundColor: theme.backgroundElement },
+              ]}
+            >
+              <ThemedText style={{ fontSize: 20, color: theme.accent }}>
+                {a.emoji}
+              </ThemedText>
+            </View>
+            <ThemedText type="small" themeColor="textSecondary">
+              {a.label}
+            </ThemedText>
+          </Pressable>
+        ))}
       </View>
 
       {/* Tokens */}
@@ -203,17 +185,18 @@ export default function WalletScreen() {
           tokens.map((token, i) => {
             const up = token.change24h >= 0;
             return (
-              <TouchableOpacity
+              <Pressable
                 key={token.symbol}
-                activeOpacity={0.7}
-                style={[
+                hitSlop={4}
+                style={({ pressed }) => [
                   styles.tokenRow,
                   i < tokens.length - 1 && {
                     borderBottomWidth: StyleSheet.hairlineWidth,
                     borderBottomColor: theme.border,
                   },
+                  pressed && { opacity: 0.7 },
                 ]}
-                onPress={() => router.push(`/token/${token.symbol}`)}
+                onPress={() => goTo(`/token/${token.symbol}`)}
               >
                 <View
                   style={[
@@ -248,7 +231,7 @@ export default function WalletScreen() {
                     {formatChange(token.change24h)}
                   </ThemedText>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             );
           })
         )}
