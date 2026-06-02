@@ -26,7 +26,6 @@ import {
   formatUSD,
   shortAddress,
 } from "@/utils/format";
-import { Ionicons } from "@expo/vector-icons";
 
 export default function WalletScreen() {
   const dispatch = useAppDispatch();
@@ -52,6 +51,20 @@ export default function WalletScreen() {
     if (!address) return;
     await Clipboard.setStringAsync(address);
     Alert.alert("Copiado", "Dirección copiada");
+  };
+
+  const renderIcon = (name: string, color: string, size: number) => {
+    const iconMap: Record<string, string> = {
+      "arrow-up": "↑",
+      "arrow-down": "↓",
+      "time-outline": "⏱",
+    };
+
+    return (
+      <ThemedText style={{ fontSize: size, color }}>
+        {iconMap[name] ?? "•"}
+      </ThemedText>
+    );
   };
 
   if (!address) {
@@ -145,7 +158,7 @@ export default function WalletScreen() {
                 { backgroundColor: theme.backgroundElement },
               ]}
             >
-              <Ionicons name={a.icon as any} size={20} color={theme.accent} />
+              {renderIcon(a.icon, theme.accent, 20)}
             </View>
             <ThemedText type="small" themeColor="textSecondary">
               {a.label}
@@ -248,11 +261,11 @@ export default function WalletScreen() {
                     },
                   ]}
                 >
-                  <Ionicons
-                    name={isSend ? "arrow-up" : "arrow-down"}
-                    size={14}
-                    color={isSend ? theme.danger : theme.success}
-                  />
+                  {renderIcon(
+                    isSend ? "arrow-up" : "arrow-down",
+                    isSend ? theme.danger : theme.success,
+                    14,
+                  )}
                 </View>
                 <View style={styles.txLeft}>
                   <ThemedText type="smallBold">
