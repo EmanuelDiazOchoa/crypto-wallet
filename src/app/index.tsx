@@ -4,11 +4,11 @@ import { useEffect } from "react";
 import {
   Alert,
   Platform,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
-  View,
+  TouchableOpacity,
+  View
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -16,6 +16,8 @@ import { WalletScreenSkeleton } from "@/components/skeleton";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { BottomTabInset, Spacing } from "@/constants/theme";
+import { ALCHEMY_KEY } from "@/constants/wallet";
+import { useNetwork } from "@/context/network-context";
 import { useAppTheme } from "@/context/theme-context";
 import { useWallet } from "@/hooks/use-wallet";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -27,10 +29,45 @@ import {
   shortAddress,
 } from "@/utils/format";
 
+// ─── Botón de acción (Enviar / Recibir / Historial) ───────────────────────────
+function ActionButton({
+  label,
+  emoji,
+  onPress,
+}: {
+  label: string;
+  emoji: string;
+  onPress: () => void;
+}) {
+  const { theme } = useAppTheme();
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.7}
+      style={styles.actionBtn}
+    >
+      <View
+        style={[
+          styles.actionIcon,
+          { backgroundColor: theme.backgroundElement },
+        ]}
+      >
+        <ThemedText style={{ fontSize: 20, color: theme.accent }}>
+          {emoji}
+        </ThemedText>
+      </View>
+      <ThemedText type="small" themeColor="textSecondary">
+        {label}
+      </ThemedText>
+    </TouchableOpacity>
+  );
+}
+
 export default function WalletScreen() {
   const dispatch = useAppDispatch();
   const insets = useSafeAreaInsets();
   const { theme } = useAppTheme();
+  const { alchemyRpc } = useNetwork();
   const { address, tokens, transactions, totalUSD, loading } = useAppSelector(
     (s) => s.wallet,
   );
@@ -42,7 +79,7 @@ export default function WalletScreen() {
 
   const onRefresh = () => {
     if (address) {
-      dispatch(fetchBalances(address));
+      dispatch(fetchBalances({ address, rpcUrl: alchemyRpc(ALCHEMY_KEY) }));
       dispatch(fetchTransactions(address));
     }
   };
@@ -50,23 +87,10 @@ export default function WalletScreen() {
   const copyAddress = async () => {
     if (!address) return;
     await Clipboard.setStringAsync(address);
-    Alert.alert("Copiado", "Dirección copiada");
+    Alert.alert("Copiado", "Dirección copiada al portapapeles");
   };
 
-  const renderIcon = (name: string, color: string, size: number) => {
-    const iconMap: Record<string, string> = {
-      "arrow-up": "↑",
-      "arrow-down": "↓",
-      "time-outline": "⏱",
-    };
-
-    return (
-      <ThemedText style={{ fontSize: size, color }}>
-        {iconMap[name] ?? "•"}
-      </ThemedText>
-    );
-  };
-
+  // ─── Sin wallet ─────────────────────────────────────────────────────────
   if (!address) {
     return (
       <ThemedView style={styles.centered}>
@@ -76,20 +100,23 @@ export default function WalletScreen() {
         <ThemedText themeColor="textSecondary" style={styles.heroSub}>
           Tu wallet Web3 en Ethereum
         </ThemedText>
-        <Pressable
+        <TouchableOpacity
+          activeOpacity={0.8}
           style={[styles.connectBtn, { backgroundColor: theme.accent }]}
           onPress={connectWallet}
         >
           <ThemedText style={styles.connectBtnText}>Conectar wallet</ThemedText>
-        </Pressable>
+        </TouchableOpacity>
       </ThemedView>
     );
   }
 
+  // ─── Skeleton primera carga ──────────────────────────────────────────────
   if (loading && tokens.length === 0) {
     return <WalletScreenSkeleton />;
   }
 
+  // ─── Pantalla principal ──────────────────────────────────────────────────
   return (
     <ScrollView
       style={[styles.scroll, { backgroundColor: theme.background }]}
@@ -106,12 +133,14 @@ export default function WalletScreen() {
         />
       }
     >
+      {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + Spacing.three }]}>
         <ThemedText themeColor="textSecondary" type="small">
           Mi Wallet
         </ThemedText>
-        <Pressable
+        <TouchableOpacity
           onPress={copyAddress}
+          activeOpacity={0.7}
           style={[
             styles.addressPill,
             { backgroundColor: theme.backgroundElement },
@@ -120,9 +149,10 @@ export default function WalletScreen() {
           <ThemedText type="small" themeColor="textSecondary">
             {shortAddress(address)}
           </ThemedText>
-        </Pressable>
+        </TouchableOpacity>
       </View>
 
+      {/* Balance */}
       <View style={styles.balanceSection}>
         <ThemedText type="title" style={styles.balanceText}>
           {formatUSD(totalUSD)}
@@ -141,32 +171,26 @@ export default function WalletScreen() {
         </View>
       </View>
 
+      {/* Acciones — TouchableOpacity para mejor respuesta táctil */}
       <View style={styles.actions}>
-        {[
-          { label: "Enviar", icon: "arrow-up", route: "/send" },
-          { label: "Recibir", icon: "arrow-down", route: "/receive" },
-          { label: "Historial", icon: "time-outline", route: "/history" },
-        ].map((a) => (
-          <Pressable
-            key={a.label}
-            style={styles.actionBtn}
-            onPress={() => router.push(a.route as any)}
-          >
-            <View
-              style={[
-                styles.actionIcon,
-                { backgroundColor: theme.backgroundElement },
-              ]}
-            >
-              {renderIcon(a.icon, theme.accent, 20)}
-            </View>
-            <ThemedText type="small" themeColor="textSecondary">
-              {a.label}
-            </ThemedText>
-          </Pressable>
-        ))}
+        <ActionButton
+          label="Enviar"
+          emoji="↑"
+          onPress={() => router.push("/send")}
+        />
+        <ActionButton
+          label="Recibir"
+          emoji="↓"
+          onPress={() => router.push("/receive")}
+        />
+        <ActionButton
+          label="Historial"
+          emoji="⏱"
+          onPress={() => router.push("/history")}
+        />
       </View>
 
+      {/* Tokens */}
       <ThemedText type="smallBold" style={styles.sectionTitle}>
         Mis tokens
       </ThemedText>
@@ -179,8 +203,9 @@ export default function WalletScreen() {
           tokens.map((token, i) => {
             const up = token.change24h >= 0;
             return (
-              <Pressable
+              <TouchableOpacity
                 key={token.symbol}
+                activeOpacity={0.7}
                 style={[
                   styles.tokenRow,
                   i < tokens.length - 1 && {
@@ -188,7 +213,7 @@ export default function WalletScreen() {
                     borderBottomColor: theme.border,
                   },
                 ]}
-                onPress={() => router.push(`/token/${token.symbol}` as any)}
+                onPress={() => router.push(`/token/${token.symbol}`)}
               >
                 <View
                   style={[
@@ -223,12 +248,13 @@ export default function WalletScreen() {
                     {formatChange(token.change24h)}
                   </ThemedText>
                 </View>
-              </Pressable>
+              </TouchableOpacity>
             );
           })
         )}
       </ThemedView>
 
+      {/* Actividad reciente */}
       <ThemedText type="smallBold" style={styles.sectionTitle}>
         Actividad reciente
       </ThemedText>
@@ -261,11 +287,14 @@ export default function WalletScreen() {
                     },
                   ]}
                 >
-                  {renderIcon(
-                    isSend ? "arrow-up" : "arrow-down",
-                    isSend ? theme.danger : theme.success,
-                    14,
-                  )}
+                  <ThemedText
+                    style={{
+                      fontSize: 14,
+                      color: isSend ? theme.danger : theme.success,
+                    }}
+                  >
+                    {isSend ? "↑" : "↓"}
+                  </ThemedText>
                 </View>
                 <View style={styles.txLeft}>
                   <ThemedText type="smallBold">
@@ -353,7 +382,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  actionEmoji: { fontSize: 20 },
   sectionTitle: { marginBottom: Spacing.two },
   card: {
     borderRadius: Spacing.three,

@@ -2,8 +2,6 @@ import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 import { Token, Transaction } from "@/types";
 
-// ─── State ────────────────────────────────────────────────────────────────────
-
 interface WalletState {
   address: string | null;
   tokens: Token[];
@@ -22,14 +20,12 @@ const initialState: WalletState = {
   error: null,
 };
 
-// ─── Thunks async ─────────────────────────────────────────────────────────────
-// Los services se completan en Fase 2 — por ahora la firma está lista
-
+// ─── fetchBalances recibe { address, rpcUrl } ─────────────────────────────────
 export const fetchBalances = createAsyncThunk(
   "wallet/fetchBalances",
-  async (address: string) => {
+  async ({ address, rpcUrl }: { address: string; rpcUrl?: string }) => {
     const { getTokenBalances } = await import("@/services/alchemy");
-    return getTokenBalances(address);
+    return getTokenBalances(address, rpcUrl);
   },
 );
 
@@ -40,8 +36,6 @@ export const fetchTransactions = createAsyncThunk(
     return getTransactions(address);
   },
 );
-
-// ─── Slice ────────────────────────────────────────────────────────────────────
 
 const walletSlice = createSlice({
   name: "wallet",
