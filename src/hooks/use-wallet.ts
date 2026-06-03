@@ -17,7 +17,7 @@ const KEY = "wallet_private_key";
 
 export function useWallet() {
   const dispatch = useAppDispatch();
-  const { alchemyRpc } = useNetwork();
+  const { alchemyRpc, network } = useNetwork();
 
   const connectWallet = useCallback(async () => {
     try {
@@ -35,31 +35,33 @@ export function useWallet() {
 
       const wallet = new ethers.Wallet(privateKey);
       const rpcUrl = alchemyRpc(ALCHEMY_KEY);
+      const etherscanBase = network.etherscanBase;
 
       dispatch(setAddress(wallet.address));
       dispatch(fetchBalances({ address: wallet.address, rpcUrl }));
-      dispatch(fetchTransactions(wallet.address));
+      dispatch(fetchTransactions({ address: wallet.address, etherscanBase }));
     } catch (e) {
       Alert.alert("Error", "No se pudo conectar la wallet");
       console.error("connectWallet:", e);
     }
-  }, [dispatch, alchemyRpc]);
+  }, [dispatch, alchemyRpc, network]);
 
   const importWallet = useCallback(
     async (privateKey: string) => {
       try {
         const wallet = new ethers.Wallet(privateKey.trim());
         const rpcUrl = alchemyRpc(ALCHEMY_KEY);
+        const etherscanBase = network.etherscanBase;
         await SecureStore.setItemAsync(KEY, wallet.privateKey);
         dispatch(setAddress(wallet.address));
         dispatch(fetchBalances({ address: wallet.address, rpcUrl }));
-        dispatch(fetchTransactions(wallet.address));
+        dispatch(fetchTransactions({ address: wallet.address, etherscanBase }));
         return wallet.address;
       } catch {
         throw new Error("Clave privada inválida");
       }
     },
-    [dispatch, alchemyRpc],
+    [dispatch, alchemyRpc, network],
   );
 
   const sendETH = useCallback(

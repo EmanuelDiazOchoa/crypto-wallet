@@ -20,7 +20,6 @@ const initialState: WalletState = {
   error: null,
 };
 
-// ─── fetchBalances recibe { address, rpcUrl } ─────────────────────────────────
 export const fetchBalances = createAsyncThunk(
   "wallet/fetchBalances",
   async ({ address, rpcUrl }: { address: string; rpcUrl?: string }) => {
@@ -31,9 +30,15 @@ export const fetchBalances = createAsyncThunk(
 
 export const fetchTransactions = createAsyncThunk(
   "wallet/fetchTransactions",
-  async (address: string) => {
+  async ({
+    address,
+    etherscanBase,
+  }: {
+    address: string;
+    etherscanBase?: string;
+  }) => {
     const { getTransactions } = await import("@/services/etherscan");
-    return getTransactions(address);
+    return getTransactions(address, etherscanBase);
   },
 );
 

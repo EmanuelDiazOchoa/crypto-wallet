@@ -1,8 +1,10 @@
+import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert,
+  Modal,
   Platform,
   Pressable,
   RefreshControl,
@@ -29,15 +31,51 @@ import {
   shortAddress,
 } from "@/utils/format";
 
+// ─── Botón de acción ──────────────────────────────────────────────────────────
+function ActionButton({
+  label,
+  iconName,
+  onPress,
+}: {
+  label: string;
+  iconName: keyof typeof Ionicons.glyphMap;
+  onPress: () => void;
+}) {
+  const { theme } = useAppTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={{ top: 16, bottom: 16, left: 16, right: 16 }}
+      android_ripple={{ color: theme.accent + "30", radius: 32 }}
+      style={({ pressed }) => [styles.actionBtn, pressed && { opacity: 0.6 }]}
+    >
+      <View
+        style={[
+          styles.actionIcon,
+          { backgroundColor: theme.backgroundElement },
+        ]}
+      >
+        <Ionicons name={iconName} size={22} color={theme.accent} />
+      </View>
+      <ThemedText type="small" themeColor="textSecondary">
+        {label}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
 export default function WalletScreen() {
   const dispatch = useAppDispatch();
   const insets = useSafeAreaInsets();
   const { theme } = useAppTheme();
-  const { alchemyRpc } = useNetwork();
+  const { alchemyRpc, network } = useNetwork();
   const { address, tokens, transactions, totalUSD, loading } = useAppSelector(
     (s) => s.wallet,
   );
   const { connectWallet } = useWallet();
+
+  // Debug modal para ver si los botones responden
+  const [debugMsg, setDebugMsg] = useState("");
 
   useEffect(() => {
     connectWallet();
@@ -46,19 +84,29 @@ export default function WalletScreen() {
   const onRefresh = () => {
     if (address) {
       dispatch(fetchBalances({ address, rpcUrl: alchemyRpc(ALCHEMY_KEY) }));
-      dispatch(fetchTransactions(address));
+      dispatch(
+        fetchTransactions({ address, etherscanBase: network.etherscanBase }),
+      );
     }
   };
 
   const copyAddress = async () => {
     if (!address) return;
     await Clipboard.setStringAsync(address);
-    Alert.alert("Copiado", "Dirección copiada al portapapeles");
+    Alert.alert("Copiado", "Dirección copiada");
   };
 
-  const goTo = (path: string) => {
-    // navigate en lugar de push — compatible con NativeTabs
-    router.navigate(path as any);
+  const handleNav = (path: "/send" | "/receive" | "/history") => {
+    // Intentar múltiples métodos de navegación
+    try {
+      router.push(path);
+    } catch (e) {
+      try {
+        router.navigate(path);
+      } catch (e2) {
+        setDebugMsg(`Error navegando a ${path}: ${e2}`);
+      }
+    }
   };
 
   if (!address) {
@@ -73,7 +121,6 @@ export default function WalletScreen() {
         <Pressable
           style={[styles.connectBtn, { backgroundColor: theme.accent }]}
           onPress={connectWallet}
-          hitSlop={12}
         >
           <ThemedText style={styles.connectBtnText}>Conectar wallet</ThemedText>
         </Pressable>
@@ -101,6 +148,27 @@ export default function WalletScreen() {
         />
       }
     >
+      {/* Debug modal */}
+      {debugMsg !== "" && (
+        <Modal transparent animationType="fade">
+          <Pressable
+            style={{
+              flex: 1,
+              backgroundColor: "#000a",
+              justifyContent: "center",
+              padding: 32,
+            }}
+            onPress={() => setDebugMsg("")}
+          >
+            <View
+              style={{ backgroundColor: "#fff", borderRadius: 12, padding: 20 }}
+            >
+              <ThemedText style={{ color: "#000" }}>{debugMsg}</ThemedText>
+            </View>
+          </Pressable>
+        </Modal>
+      )}
+
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + Spacing.three }]}>
         <ThemedText themeColor="textSecondary" type="small">
@@ -134,42 +202,28 @@ export default function WalletScreen() {
           <ThemedText
             style={{ fontSize: 12, color: theme.accent, fontWeight: "500" }}
           >
-            Ethereum · Sepolia
+            Ethereum · {network.label}
           </ThemedText>
         </View>
       </View>
 
       {/* Acciones */}
       <View style={styles.actions}>
-        {[
-          { label: "Enviar", emoji: "↑", path: "/send" },
-          { label: "Recibir", emoji: "↓", path: "/receive" },
-          { label: "Historial", emoji: "⏱", path: "/history" },
-        ].map((a) => (
-          <Pressable
-            key={a.label}
-            onPress={() => goTo(a.path)}
-            hitSlop={12}
-            style={({ pressed }) => [
-              styles.actionBtn,
-              pressed && { opacity: 0.6 },
-            ]}
-          >
-            <View
-              style={[
-                styles.actionIcon,
-                { backgroundColor: theme.backgroundElement },
-              ]}
-            >
-              <ThemedText style={{ fontSize: 20, color: theme.accent }}>
-                {a.emoji}
-              </ThemedText>
-            </View>
-            <ThemedText type="small" themeColor="textSecondary">
-              {a.label}
-            </ThemedText>
-          </Pressable>
-        ))}
+        <ActionButton
+          label="Enviar"
+          iconName="arrow-up"
+          onPress={() => handleNav("/send")}
+        />
+        <ActionButton
+          label="Recibir"
+          iconName="arrow-down"
+          onPress={() => handleNav("/receive")}
+        />
+        <ActionButton
+          label="Historial"
+          iconName="time-outline"
+          onPress={() => handleNav("/history")}
+        />
       </View>
 
       {/* Tokens */}
@@ -187,7 +241,6 @@ export default function WalletScreen() {
             return (
               <Pressable
                 key={token.symbol}
-                hitSlop={4}
                 style={({ pressed }) => [
                   styles.tokenRow,
                   i < tokens.length - 1 && {
@@ -196,7 +249,7 @@ export default function WalletScreen() {
                   },
                   pressed && { opacity: 0.7 },
                 ]}
-                onPress={() => goTo(`/token/${token.symbol}`)}
+                onPress={() => handleNav("/history")}
               >
                 <View
                   style={[
@@ -270,14 +323,11 @@ export default function WalletScreen() {
                     },
                   ]}
                 >
-                  <ThemedText
-                    style={{
-                      fontSize: 14,
-                      color: isSend ? theme.danger : theme.success,
-                    }}
-                  >
-                    {isSend ? "↑" : "↓"}
-                  </ThemedText>
+                  <Ionicons
+                    name={isSend ? "arrow-up" : "arrow-down"}
+                    size={14}
+                    color={isSend ? theme.danger : theme.success}
+                  />
                 </View>
                 <View style={styles.txLeft}>
                   <ThemedText type="smallBold">
@@ -298,6 +348,44 @@ export default function WalletScreen() {
             );
           })
         )}
+      </ThemedView>
+
+      {/* Info stack */}
+      <ThemedView type="backgroundElement" style={styles.stackCard}>
+        <ThemedText type="smallBold" style={styles.stackTitle}>
+          Stack técnico
+        </ThemedText>
+        {[
+          { icon: "layers-outline", label: "React Native 0.83 + Expo 55" },
+          { icon: "code-slash-outline", label: "ethers.js v6 · firma local" },
+          { icon: "server-outline", label: "Redux Toolkit · walletSlice" },
+          {
+            icon: "cloud-outline",
+            label: "Alchemy API · CoinGecko · Etherscan",
+          },
+          {
+            icon: "lock-closed-outline",
+            label: "expo-secure-store · clave cifrada",
+          },
+          {
+            icon: "git-branch-outline",
+            label: "TypeScript strict · CI/CD GitHub Actions",
+          },
+        ].map((item) => (
+          <View
+            key={item.label}
+            style={[styles.stackRow, { borderTopColor: theme.border }]}
+          >
+            <Ionicons name={item.icon as any} size={16} color={theme.accent} />
+            <ThemedText
+              type="small"
+              themeColor="textSecondary"
+              style={{ flex: 1 }}
+            >
+              {item.label}
+            </ThemedText>
+          </View>
+        ))}
       </ThemedView>
     </ScrollView>
   );
@@ -359,9 +447,9 @@ const styles = StyleSheet.create({
   },
   actionBtn: { alignItems: "center", gap: Spacing.one },
   actionIcon: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -403,4 +491,18 @@ const styles = StyleSheet.create({
   },
   txLeft: { flex: 1, gap: 2 },
   emptyText: { padding: Spacing.three, textAlign: "center" },
+  stackCard: {
+    borderRadius: Spacing.three,
+    overflow: "hidden",
+    marginBottom: Spacing.four,
+  },
+  stackTitle: { padding: Spacing.three, paddingBottom: Spacing.two },
+  stackRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
 });

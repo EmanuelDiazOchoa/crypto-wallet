@@ -14,6 +14,7 @@ import { HistoryScreenSkeleton } from "@/components/skeleton";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { BottomTabInset, Spacing } from "@/constants/theme";
+import { useNetwork } from "@/context/network-context";
 import { useAppTheme } from "@/context/theme-context";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchTransactions } from "@/store/walletSlice";
@@ -21,8 +22,11 @@ import { Transaction } from "@/types";
 import { formatTxDate, shortAddress } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 
-function openEtherscan(hash: string) {
-  Linking.openURL(`https://sepolia.etherscan.io/tx/${hash}`);
+function openEtherscan(hash: string, isMainnet: boolean) {
+  const base = isMainnet
+    ? "https://etherscan.io"
+    : "https://sepolia.etherscan.io";
+  Linking.openURL(`${base}/tx/${hash}`);
 }
 
 function TxStatusBadge({ status }: { status: Transaction["status"] }) {
@@ -50,14 +54,21 @@ export default function HistoryScreen() {
   const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
   const { theme } = useAppTheme();
+  const { network } = useNetwork();
   const { address, transactions, loading } = useAppSelector((s) => s.wallet);
 
   useEffect(() => {
-    if (address) dispatch(fetchTransactions(address));
-  }, [address]);
+    if (address)
+      dispatch(
+        fetchTransactions({ address, etherscanBase: network.etherscanBase }),
+      );
+  }, [address, network.etherscanBase]);
 
   const onRefresh = () => {
-    if (address) dispatch(fetchTransactions(address));
+    if (address)
+      dispatch(
+        fetchTransactions({ address, etherscanBase: network.etherscanBase }),
+      );
   };
 
   if (loading && transactions.length === 0) {
@@ -128,8 +139,7 @@ export default function HistoryScreen() {
                       borderBottomColor: theme.border,
                     },
                   ]}
-                  onPress={() => openEtherscan(tx.hash)}
-                  onLongPress={() => openEtherscan(tx.hash)}
+                  onPress={() => openEtherscan(tx.hash, !network.isTestnet)}
                 >
                   <View
                     style={[
@@ -206,7 +216,7 @@ export default function HistoryScreen() {
                         name="open-outline"
                         size={12}
                         color={theme.accent}
-                        style={{ marginLeft: 6, marginTop: 2 }}
+                        style={{ marginLeft: 4, marginTop: 2 }}
                       />
                     </View>
                   </View>
@@ -237,7 +247,6 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.four,
   },
   backBtn: { width: 40, height: 40, justifyContent: "center" },
-  backArrow: { fontSize: 22 },
   title: { fontSize: 20, fontWeight: "600" },
   emptyCard: {
     borderRadius: Spacing.three,
