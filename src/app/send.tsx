@@ -21,6 +21,7 @@ import { useAppTheme } from "@/context/theme-context";
 import { useWallet } from "@/hooks/use-wallet";
 import { useAppSelector } from "@/store/hooks";
 import { formatUSD } from "@/utils/format";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function SendScreen() {
   const insets = useSafeAreaInsets();
@@ -100,7 +101,7 @@ export default function SendScreen() {
           {/* Header */}
           <View style={styles.header}>
             <Pressable onPress={() => router.back()} style={styles.backBtn}>
-              <ThemedText style={styles.backArrow}>←</ThemedText>
+              <Ionicons name="chevron-back" size={24} color={theme.text} />
             </Pressable>
             <ThemedText type="subtitle" style={styles.title}>
               Enviar
