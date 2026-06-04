@@ -8,7 +8,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "eslint --config .eslintrc.cjs \"src/**/*.{js,jsx,ts,tsx}\" --max-warnings=0"
+    "lint": "expo lint"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",
