@@ -41,7 +41,7 @@ export function Skeleton({ width, height, radius = 8, style }: SkeletonProps) {
     <Animated.View
       style={[
         {
-          width,
+          width: width as number | `${number}%` | "auto",
           height,
           borderRadius: radius,
           backgroundColor: theme.backgroundElement,

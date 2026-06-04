@@ -115,7 +115,7 @@ importers:
         specifier: ~19.2.2
         version: 19.2.15
       eslint:
-        specifier: ^9.0.0
+        specifier: ^9.39.4
         version: 9.39.4
       eslint-config-expo:
         specifier: ~55.0.1

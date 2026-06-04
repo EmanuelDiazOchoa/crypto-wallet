@@ -1,6 +1,4 @@
-module.exports = [
-  {
-    files: ["**/*.{js,jsx,ts,tsx}"],
-    extends: ["expo"],
-  },
-];
+const { defineConfig } = require("eslint/config");
+const expoConfig = require("eslint-config-expo/flat");
+
+module.exports = defineConfig([expoConfig]);
