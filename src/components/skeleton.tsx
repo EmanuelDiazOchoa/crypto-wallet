@@ -5,7 +5,7 @@ import { Animated, StyleSheet, View, ViewStyle } from "react-native";
 // ─── Bloque skeleton con shimmer ─────────────────────────────────────────────
 
 interface SkeletonProps {
-  width: number | string;
+  width: number | `${number}%` | "auto";
   height: number;
   radius?: number;
   style?: ViewStyle;
