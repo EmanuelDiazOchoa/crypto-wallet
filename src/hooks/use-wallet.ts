@@ -1,5 +1,4 @@
 import { ethers } from "ethers";
-import * as SecureStore from "expo-secure-store";
 import { useCallback } from "react";
 import { Alert } from "react-native";
 
@@ -13,6 +12,12 @@ import {
   setAddress,
 } from "@/store/walletSlice";
 
+import {
+  deleteStoredItem,
+  getStoredItem,
+  setStoredItem,
+} from "@/utils/storage";
+
 const KEY = "wallet_private_key";
 
 export function useWallet() {
@@ -21,13 +26,14 @@ export function useWallet() {
 
   const connectWallet = useCallback(async () => {
     try {
-      let privateKey = await SecureStore.getItemAsync(KEY);
+      let privateKey = await getStoredItem(KEY);
 
       if (!privateKey) {
         const wallet = ethers.Wallet.createRandom();
 
         privateKey = wallet.privateKey;
-        await SecureStore.setItemAsync(KEY, privateKey);
+
+        await setStoredItem(KEY, privateKey);
 
         Alert.alert("✅ Wallet creada", `Tu dirección:\n${wallet.address}`);
       }
@@ -36,7 +42,14 @@ export function useWallet() {
       const rpcUrl = alchemyRpc(ALCHEMY_KEY);
 
       dispatch(setAddress(wallet.address));
-      dispatch(fetchBalances({ address: wallet.address, rpcUrl }));
+
+      dispatch(
+        fetchBalances({
+          address: wallet.address,
+          rpcUrl,
+        }),
+      );
+
       dispatch(
         fetchTransactions({
           address: wallet.address,
@@ -55,12 +68,16 @@ export function useWallet() {
         const wallet = new ethers.Wallet(privateKey.trim());
         const rpcUrl = alchemyRpc(ALCHEMY_KEY);
 
-        await SecureStore.setItemAsync(KEY, wallet.privateKey);
+        await setStoredItem(KEY, wallet.privateKey);
 
         dispatch(setAddress(wallet.address));
-        dispatch(fetchBalances({ address: wallet.address, rpcUrl }));
 
-        console.log("NETWORK:", network);
+        dispatch(
+          fetchBalances({
+            address: wallet.address,
+            rpcUrl,
+          }),
+        );
 
         dispatch(
           fetchTransactions({
@@ -68,6 +85,7 @@ export function useWallet() {
             chainId: network.chainId,
           }),
         );
+
         return wallet.address;
       } catch {
         throw new Error("Clave privada inválida");
@@ -78,14 +96,20 @@ export function useWallet() {
 
   const sendETH = useCallback(
     async (to: string, amountEth: string) => {
-      const privateKey = await SecureStore.getItemAsync(KEY);
-      if (!privateKey) throw new Error("Wallet no conectada");
+      const privateKey = await getStoredItem(KEY);
+
+      if (!privateKey) {
+        throw new Error("Wallet no conectada");
+      }
 
       const rpcUrl = alchemyRpc(ALCHEMY_KEY);
+
       const provider = new ethers.JsonRpcProvider(rpcUrl);
+
       const wallet = new ethers.Wallet(privateKey, provider);
 
       const feeData = await provider.getFeeData();
+
       const tx = await wallet.sendTransaction({
         to,
         value: ethers.parseEther(amountEth),
@@ -99,9 +123,14 @@ export function useWallet() {
   );
 
   const disconnectWallet = useCallback(async () => {
-    await SecureStore.deleteItemAsync(KEY);
+    await deleteStoredItem(KEY);
     dispatch(clearWallet());
   }, [dispatch]);
 
-  return { connectWallet, importWallet, sendETH, disconnectWallet };
+  return {
+    connectWallet,
+    importWallet,
+    sendETH,
+    disconnectWallet,
+  };
 }
