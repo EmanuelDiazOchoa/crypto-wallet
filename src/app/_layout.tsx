@@ -1,3 +1,10 @@
+import "../polyfills";
+
+import { AnimatedSplashOverlay } from "@/components/animated-icon";
+import { NetworkProvider } from "@/context/network-context";
+import { ThemeProvider, useAppTheme } from "@/context/theme-context";
+import { store } from "@/store";
+import { useAppSelector } from "@/store/hooks";
 import {
   DarkTheme,
   DefaultTheme,
@@ -6,13 +13,6 @@ import {
 import { Stack } from "expo-router";
 import React from "react";
 import { Provider } from "react-redux";
-
-import { AnimatedSplashOverlay } from "@/components/animated-icon";
-import { NetworkProvider } from "@/context/network-context";
-import { ThemeProvider, useAppTheme } from "@/context/theme-context";
-import { store } from "@/store";
-import { useAppSelector } from "@/store/hooks";
-import "../polyfills";
 
 function InnerLayout() {
   const { theme } = useAppTheme();
