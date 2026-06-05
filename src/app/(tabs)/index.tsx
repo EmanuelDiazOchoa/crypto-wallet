@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Alert,
   Modal,
@@ -77,15 +77,14 @@ export default function WalletScreen() {
   // Debug modal para ver si los botones responden
   const [debugMsg, setDebugMsg] = useState("");
 
-  useEffect(() => {
-    connectWallet();
-  }, []);
-
   const onRefresh = () => {
     if (address) {
       dispatch(fetchBalances({ address, rpcUrl: alchemyRpc(ALCHEMY_KEY) }));
       dispatch(
-        fetchTransactions({ address, etherscanBase: network.etherscanBase }),
+        fetchTransactions({
+          address,
+          chainId: network.chainId,
+        }),
       );
     }
   };

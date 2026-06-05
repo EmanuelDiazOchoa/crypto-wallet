@@ -1,10 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useState,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
 } from "react";
 
 // ─── Redes soportadas ─────────────────────────────────────────────────────────
@@ -18,6 +18,7 @@ export interface Network {
   isTestnet: boolean;
   alchemySlug: string; // eth-sepolia / eth-mainnet
   etherscanBase: string;
+  chainId: string;
   color: string;
 }
 
@@ -29,6 +30,7 @@ export const NETWORKS: Record<NetworkKey, Network> = {
     isTestnet: true,
     alchemySlug: "eth-sepolia",
     etherscanBase: "https://api-sepolia.etherscan.io/api",
+    chainId: "11155111",
     color: "#7C3AED",
   },
   mainnet: {
@@ -38,6 +40,7 @@ export const NETWORKS: Record<NetworkKey, Network> = {
     isTestnet: false,
     alchemySlug: "eth-mainnet",
     etherscanBase: "https://api.etherscan.io/api",
+    chainId: "1",
     color: "#185FA5",
   },
 };

@@ -11,10 +11,12 @@ import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import { NetworkProvider } from "@/context/network-context";
 import { ThemeProvider, useAppTheme } from "@/context/theme-context";
 import { store } from "@/store";
+import { useAppSelector } from "@/store/hooks";
 import "../polyfills";
 
 function InnerLayout() {
   const { theme } = useAppTheme();
+  const address = useAppSelector((s) => s.wallet.address);
 
   const navTheme = theme.isDark
     ? {
@@ -37,9 +39,13 @@ function InnerLayout() {
   return (
     <NavThemeProvider value={navTheme}>
       <AnimatedSplashOverlay />
-
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+
+        <Stack.Screen name="welcome" options={{ headerShown: false }} />
+
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+
         <Stack.Screen name="send" />
         <Stack.Screen name="receive" />
         <Stack.Screen name="import-wallet" />

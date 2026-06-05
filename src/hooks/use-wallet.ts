@@ -24,13 +24,15 @@ export function useWallet() {
       let privateKey = await SecureStore.getItemAsync(KEY);
 
       if (!privateKey) {
-        const wallet = ethers.Wallet.createRandom();
-        privateKey = wallet.privateKey;
-        await SecureStore.setItemAsync(KEY, privateKey);
-        Alert.alert(
-          "✅ Wallet creada",
-          `Tu dirección:\n${wallet.address}\n\nGuardá tu clave privada en un lugar seguro.`,
+        const wallet = new ethers.Wallet(
+          "0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
         );
+
+        privateKey = wallet.privateKey;
+
+        await SecureStore.setItemAsync(KEY, privateKey);
+
+        Alert.alert("✅ Wallet creada", `Tu dirección:\n${wallet.address}`);
       }
 
       const wallet = new ethers.Wallet(privateKey);
@@ -39,7 +41,12 @@ export function useWallet() {
 
       dispatch(setAddress(wallet.address));
       dispatch(fetchBalances({ address: wallet.address, rpcUrl }));
-      dispatch(fetchTransactions({ address: wallet.address, etherscanBase }));
+      dispatch(
+        fetchTransactions({
+          address: wallet.address,
+          chainId: network.chainId,
+        }),
+      );
     } catch (e) {
       Alert.alert("Error", "No se pudo conectar la wallet");
       console.error("connectWallet:", e);
@@ -55,7 +62,14 @@ export function useWallet() {
         await SecureStore.setItemAsync(KEY, wallet.privateKey);
         dispatch(setAddress(wallet.address));
         dispatch(fetchBalances({ address: wallet.address, rpcUrl }));
-        dispatch(fetchTransactions({ address: wallet.address, etherscanBase }));
+        console.log("NETWORK:", network);
+        console.log("ETHERSCAN BASE:", etherscanBase);
+        dispatch(
+          fetchTransactions({
+            address: wallet.address,
+            chainId: network.chainId,
+          }),
+        );
         return wallet.address;
       } catch {
         throw new Error("Clave privada inválida");

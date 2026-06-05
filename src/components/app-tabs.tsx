@@ -1,10 +1,15 @@
+import { useAppTheme } from "@/context/theme-context";
+import { useAppSelector } from "@/store/hooks";
 import { NativeTabs } from "expo-router/unstable-native-tabs";
 import React from "react";
 
-import { useAppTheme } from "@/context/theme-context";
-
 export default function AppTabs() {
   const { theme } = useAppTheme();
+  const address = useAppSelector((s) => s.wallet.address);
+
+  // if (!address) {
+  //   return null;
+  // }
 
   return (
     <NativeTabs

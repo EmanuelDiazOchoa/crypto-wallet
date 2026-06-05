@@ -60,14 +60,20 @@ export default function HistoryScreen() {
   useEffect(() => {
     if (address)
       dispatch(
-        fetchTransactions({ address, etherscanBase: network.etherscanBase }),
+        fetchTransactions({
+          address,
+          chainId: network.chainId,
+        }),
       );
   }, [address, network.etherscanBase]);
 
   const onRefresh = () => {
     if (address)
       dispatch(
-        fetchTransactions({ address, etherscanBase: network.etherscanBase }),
+        fetchTransactions({
+          address,
+          chainId: network.chainId,
+        }),
       );
   };
 

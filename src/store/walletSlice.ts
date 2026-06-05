@@ -30,15 +30,9 @@ export const fetchBalances = createAsyncThunk(
 
 export const fetchTransactions = createAsyncThunk(
   "wallet/fetchTransactions",
-  async ({
-    address,
-    etherscanBase,
-  }: {
-    address: string;
-    etherscanBase?: string;
-  }) => {
+  async ({ address, chainId }: { address: string; chainId?: string }) => {
     const { getTransactions } = await import("@/services/etherscan");
-    return getTransactions(address, etherscanBase);
+    return getTransactions(address, chainId);
   },
 );
 
