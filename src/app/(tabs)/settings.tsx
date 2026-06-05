@@ -466,9 +466,9 @@ export default function SettingsScreen() {
                 {
                   text: "Desconectar",
                   style: "destructive",
-                  onPress: () => {
-                    disconnectWallet();
-                    router.push("/welcome");
+                  onPress: async () => {
+                    await disconnectWallet();
+                    router.replace("/welcome");
                   },
                 },
               ],

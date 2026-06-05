@@ -24,12 +24,9 @@ export function useWallet() {
       let privateKey = await SecureStore.getItemAsync(KEY);
 
       if (!privateKey) {
-        const wallet = new ethers.Wallet(
-          "0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
-        );
+        const wallet = ethers.Wallet.createRandom();
 
         privateKey = wallet.privateKey;
-
         await SecureStore.setItemAsync(KEY, privateKey);
 
         Alert.alert("✅ Wallet creada", `Tu dirección:\n${wallet.address}`);
@@ -37,7 +34,6 @@ export function useWallet() {
 
       const wallet = new ethers.Wallet(privateKey);
       const rpcUrl = alchemyRpc(ALCHEMY_KEY);
-      const etherscanBase = network.etherscanBase;
 
       dispatch(setAddress(wallet.address));
       dispatch(fetchBalances({ address: wallet.address, rpcUrl }));
@@ -58,12 +54,14 @@ export function useWallet() {
       try {
         const wallet = new ethers.Wallet(privateKey.trim());
         const rpcUrl = alchemyRpc(ALCHEMY_KEY);
-        const etherscanBase = network.etherscanBase;
+
         await SecureStore.setItemAsync(KEY, wallet.privateKey);
+
         dispatch(setAddress(wallet.address));
         dispatch(fetchBalances({ address: wallet.address, rpcUrl }));
+
         console.log("NETWORK:", network);
-        console.log("ETHERSCAN BASE:", etherscanBase);
+
         dispatch(
           fetchTransactions({
             address: wallet.address,
