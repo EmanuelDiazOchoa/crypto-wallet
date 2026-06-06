@@ -1,14 +1,12 @@
-// ─── Wallet ───────────────────────────────────────────────────────────────────
-
 export interface Token {
   symbol: string;
   name: string;
   contractAddress: string;
   decimals: number;
-  balance: string; // cantidad en unidades del token
+  balance: string;
   balanceUSD: number;
   priceUSD: number;
-  change24h: number; // porcentaje: 2.31 → +2.31%
+  change24h: number;
   logoUrl?: string;
 }
 
@@ -17,16 +15,14 @@ export interface Transaction {
   type: "send" | "receive" | "swap" | "contract";
   from: string;
   to: string;
-  value: string; // en ETH
+  value: string;
   valueUSD: number;
-  timestamp: number; // Unix ms
+  timestamp: number;
   status: "confirmed" | "pending" | "failed";
   tokenSymbol?: string;
   gasUsed?: string;
   gasPriceGwei?: string;
 }
-
-// ─── Navegación (expo-router tipado) ─────────────────────────────────────────
 
 export type RootRoutes = {
   "/": undefined;

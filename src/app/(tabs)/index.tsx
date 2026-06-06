@@ -31,7 +31,6 @@ import {
   shortAddress,
 } from "@/utils/format";
 
-// ─── Botón de acción ──────────────────────────────────────────────────────────
 function ActionButton({
   label,
   iconName,
@@ -74,7 +73,6 @@ export default function WalletScreen() {
   );
   const { connectWallet } = useWallet();
 
-  // Debug modal para ver si los botones responden
   const [debugMsg, setDebugMsg] = useState("");
 
   const onRefresh = () => {
@@ -96,7 +94,6 @@ export default function WalletScreen() {
   };
 
   const handleNav = (path: "/send" | "/receive" | "/history") => {
-    // Intentar múltiples métodos de navegación
     try {
       router.push(path);
     } catch (e) {
@@ -147,7 +144,6 @@ export default function WalletScreen() {
         />
       }
     >
-      {/* Debug modal */}
       {debugMsg !== "" && (
         <Modal transparent animationType="fade">
           <Pressable
@@ -168,7 +164,6 @@ export default function WalletScreen() {
         </Modal>
       )}
 
-      {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + Spacing.three }]}>
         <ThemedText themeColor="textSecondary" type="small">
           Mi Wallet
@@ -187,7 +182,6 @@ export default function WalletScreen() {
         </Pressable>
       </View>
 
-      {/* Balance */}
       <View style={styles.balanceSection}>
         <ThemedText type="title" style={styles.balanceText}>
           {formatUSD(totalUSD)}
@@ -206,7 +200,6 @@ export default function WalletScreen() {
         </View>
       </View>
 
-      {/* Acciones */}
       <View style={styles.actions}>
         <ActionButton
           label="Enviar"
@@ -225,7 +218,6 @@ export default function WalletScreen() {
         />
       </View>
 
-      {/* Tokens */}
       <ThemedText type="smallBold" style={styles.sectionTitle}>
         Mis tokens
       </ThemedText>
@@ -289,7 +281,6 @@ export default function WalletScreen() {
         )}
       </ThemedView>
 
-      {/* Actividad reciente */}
       <ThemedText type="smallBold" style={styles.sectionTitle}>
         Actividad reciente
       </ThemedText>
@@ -349,7 +340,6 @@ export default function WalletScreen() {
         )}
       </ThemedView>
 
-      {/* Info stack */}
       <ThemedView type="backgroundElement" style={styles.stackCard}>
         <ThemedText type="smallBold" style={styles.stackTitle}>
           Stack técnico

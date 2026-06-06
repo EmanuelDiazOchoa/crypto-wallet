@@ -160,7 +160,6 @@ export default function TokenDetailScreen() {
   );
   const chartColor = up ? theme.success : theme.danger;
 
-  // Calcular variación del rango seleccionado
   const rangeChange =
     history.length >= 2
       ? ((history[history.length - 1].price - history[0].price) /
@@ -212,7 +211,6 @@ export default function TokenDetailScreen() {
         </View>
 
         <ThemedView type="backgroundElement" style={styles.chartCard}>
-          {/* Acciones */}
           <View style={styles.actions}>
             <Pressable
               style={[styles.actionBtn, { backgroundColor: theme.accent }]}

@@ -2,43 +2,48 @@
 
 ![CI](https://github.com/EmanuelDiazOchoa/crypto-wallet/actions/workflows/ci.yml/badge.svg)
 
-Wallet descentralizada construida con Expo Router y ethers.js. Conecta con Ethereum, muestra balances reales de tokens ERC-20 y permite enviar transacciones firmadas localmente.
+Wallet descentralizada construida con Expo Router y ethers.js. Conecta con Ethereum, muestra balances reales de tokens ERC-20 y permite enviar transacciones firmadas localmente. Corre en Android, iOS y web desde el mismo codebase.
 
 ---
 
 ## Stack real
 
-| Capa       | Tecnología                      |
-| ---------- | ------------------------------- |
-| Mobile     | Expo SDK 55 + React Native 0.83 |
-| Web        | React Native Web + Expo Router  |
-| Web3       | ethers.js 6                     |
-| Estado     | Redux Toolkit + React Redux     |
-| Navegación | Expo Router / React Navigation  |
-| Utilidades | react-native-get-random-values  |
-| APIs       | Alchemy API + Etherscan API     |
-| Seguridad  | expo-secure-store               |
-| Lenguaje   | TypeScript 5.9                  |
-| Paquetes   | pnpm 11                         |
+| Capa       | Tecnología                         |
+| ---------- | ---------------------------------- |
+| Mobile     | Expo SDK 55 + React Native 0.83    |
+| Web        | React Native Web + Expo Router     |
+| Web3       | ethers.js v6                       |
+| Estado     | Redux Toolkit + React Redux        |
+| Navegación | Expo Router (file-based)           |
+| Seguridad  | expo-secure-store / localStorage   |
+| APIs       | Alchemy · CoinGecko · Etherscan v2 |
+| Lenguaje   | TypeScript 5.9 strict              |
+| Paquetes   | pnpm 11                            |
 
 ## Arquitectura
 
 ```text
 src/
-├── app/                 # Rutas y pantallas Expo Router
+├── app/                 # Rutas y pantallas — Expo Router file-based
+│   ├── (tabs)/          # Wallet · Historial · Ajustes
+│   ├── send.tsx
+│   ├── receive.tsx
+│   ├── import-wallet.tsx
+│   ├── welcome.tsx
+│   └── token/[symbol].tsx
 ├── components/          # Componentes reutilizables
-├── constants/           # temas, wallet y network constants
-├── context/             # Theme / Network providers
-├── hooks/               # custom hooks como use-wallet y use-theme
-├── services/            # Alchemy y Etherscan clients
-├── store/               # Redux store y slices
+├── constants/           # Tema, wallet y network constants
+├── context/             # ThemeProvider · NetworkProvider
+├── hooks/               # use-wallet · use-theme
+├── services/            # Alchemy · Etherscan clients
+├── store/               # Redux store y walletSlice
 ├── types/               # Tipos TypeScript globales
-└── utils/               # Formateos y helpers
+└── utils/               # format · storage · alert
 ```
 
 ## Cómo correr el proyecto
 
-**Requisitos:** Node 20+, pnpm, Expo CLI, cuenta gratuita en [Alchemy](https://alchemy.com)
+**Requisitos:** Node 20+, pnpm, cuenta gratuita en [Alchemy](https://alchemy.com)
 
 ```bash
 git clone https://github.com/EmanuelDiazOchoa/crypto-wallet.git
@@ -49,68 +54,77 @@ pnpm install
 echo "EXPO_PUBLIC_ALCHEMY_KEY=tu_key_aqui" > .env
 echo "EXPO_PUBLIC_ETHERSCAN_KEY=tu_key_aqui" >> .env
 
-pnpm expo start
+pnpm start
 ```
 
-Escanear el QR con Expo Go (iOS/Android) o presionar `i` para iOS simulator.
+Escanear el QR con Expo Go (Android/iOS) o presionar `w` para abrir en el navegador.
 
 ## Funcionalidades
 
-- **Crear/importar wallet** — genera wallet nueva o importa desde clave privada
-- **Balance real on-chain** — ETH + tokens ERC-20 via Alchemy API
-- **Enviar transacciones** — firma local, estimación de gas en tiempo real
-- **Recibir tokens** — QR con dirección + share nativo
-- **Historial on-chain** — transacciones reales via Etherscan API
-- **Precios en tiempo real** — CoinGecko API con variación 24h
+- **Crear wallet** — genera wallet aleatoria con ethers.js, clave guardada cifrada en dispositivo
+- **Importar wallet** — acepta clave privada existente con validación de formato
+- **Balance real on-chain** — ETH + tokens ERC-20 via Alchemy API con precios en USD
+- **Enviar ETH** — firma local sin backend, estimación de gas EIP-1559 en tiempo real
+- **Recibir tokens** — QR dinámico generado en cliente + share nativo
+- **Historial on-chain** — transacciones reales via Etherscan API v2, con badges de estado
+- **Precios en tiempo real** — CoinGecko API con variación 24h y gráfico 7D por token
+- **Sepolia / Mainnet** — red switcheable con confirmación de seguridad
+- **Sistema de temas** — 6 colores de acento × claro/oscuro/sistema, persistido en AsyncStorage
+- **Skeleton loaders** — shimmer animado en carga inicial
+- **Compatible web** — corre en navegador con `pnpm web`, alertas adaptadas con `window.confirm`
 
 ## Capturas de pantalla
 
 | Inicio                                                           | Enviar                                               | Recibir                                                  |
 | ---------------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------- |
-| ![Pantalla principal](assets/images/screenshots/home-screen.svg) | ![Enviar](assets/images/screenshots/send-screen.svg) | ![Recibir](assets/images/screenshots/receive-screen.svg) |
+| ![Pantalla principal](assets/images/screenshots/home-screen.png) | ![Enviar](assets/images/screenshots/send-screen.png) | ![Recibir](assets/images/screenshots/receive-screen.png) |
 
 | Historial                                                  | Ajustes                                                   |
 | ---------------------------------------------------------- | --------------------------------------------------------- |
-| ![Historial](assets/images/screenshots/history-screen.svg) | ![Ajustes](assets/images/screenshots/settings-screen.svg) |
+| ![Historial](assets/images/screenshots/history-screen.png) | ![Ajustes](assets/images/screenshots/settings-screen.png) |
 
-> Estas imágenes son placeholders; reemplázalas con capturas reales de cada pantalla del app.
+## Decisiones técnicas
 
-## Git workflow y commits
+**Polyfill de crypto** — `react-native-get-random-values` se importa en `index.js` (entry point) antes que cualquier módulo, garantizando que ethers.js pueda generar claves aleatorias en el entorno de React Native.
 
-Usamos un flujo basado en ramas de feature y commits limpios:
+**Storage multiplataforma** — `src/utils/storage.ts` abstrae `expo-secure-store` en nativo y `localStorage` en web, permitiendo que `use-wallet.ts` funcione en ambas plataformas sin cambios. En producción web se reemplazaría por IndexedDB encriptado o firma bajo demanda sin persistir la clave.
+
+**Alertas multiplataforma** — `src/utils/alert.ts` abstrae `Alert.alert` en nativo y `window.confirm` en web.
+
+**Etherscan API v2** — usa `chainid` como parámetro en lugar de subdominios por red, lo que simplifica el soporte multi-red.
+
+**RPC dinámico** — `fetchBalances` y `fetchTransactions` reciben la URL de red activa como parámetro en lugar de leerla de una constante, permitiendo cambiar de red sin recargar.
+
+## Cargar ETH de testnet
+
+Para probar la app con fondos reales en Sepolia:
+
+- [Google Cloud Faucet](https://cloud.google.com/application/web3/faucet/ethereum/sepolia) — 0.05 ETH, sin requisitos
+- [Chainlink Faucet](https://faucets.chain.link) — ETH + LINK en un paso
+- [Alchemy Faucet](https://www.alchemy.com/faucets/ethereum-sepolia) — requiere login
+
+## Git workflow
 
 ```text
-main               ← producción, siempre estable
-develop            ← integración
-feat/wallet-core   ← rama de feature para el core de wallet
-feat/theme-system  ← rama de feature para el sistema de temas
-feat/settings      ← rama de feature para ajustes y preferencias
+main        ← producción, siempre estable
+develop     ← integración de features
+feat/<name> ← rama por feature o corrección
 ```
 
-- `main` es la rama deployable.
-- `develop` es la integración de features en curso.
-- `feat/<nombre>` es una rama por cada feature o corrección.
-
-Ejemplos de ramas:
-
-- `feat/theme-system` — onboarding de tema, modo oscuro y preferencias UI.
-- `feat/settings` — ajustes de usuario, seguridad y configuración.
-
-Cada rama debe contener commits atómicos y descriptivos. Al crear PR, se recomienda squash merge para mantener el historial limpio y claro.
+Commits atómicos y descriptivos. Se recomienda squash merge en PRs para mantener el historial limpio.
 
 ## CI en GitHub Actions
 
-El workflow `ci.yml` se ejecuta en pushes y pull requests sobre `main`, `develop` y ramas `feature/**`.
+El workflow `.github/workflows/ci.yml` corre en cada push y PR a `main` y `develop`:
 
-La CI incluye:
-
-- instalación con `pnpm install --frozen-lockfile`
-- lint con `pnpm lint`
-- comprobación de tipos con `pnpm exec tsc --noEmit`
+- `pnpm install --frozen-lockfile`
+- `pnpm exec tsc --noEmit`
+- `pnpm lint`
 
 ## Variables de entorno
 
 | Variable                    | Dónde conseguirla                                         |
 | --------------------------- | --------------------------------------------------------- |
 | `EXPO_PUBLIC_ALCHEMY_KEY`   | [alchemy.com](https://alchemy.com) — plan gratuito        |
+| `EXPO_PUBLIC_ETHERSCAN_KEY` | [etherscan.io/apis](https://etherscan.io/apis) — gratuito |
 | `EXPO_PUBLIC_ETHERSCAN_KEY` | [etherscan.io/apis](https://etherscan.io/apis) — gratuito |

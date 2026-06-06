@@ -8,7 +8,6 @@ export const store = configureStore({
   },
   middleware: (getDefault) =>
     getDefault({
-      // ethers usa BigInt que no es serializable por defecto
       serializableCheck: false,
     }),
 });

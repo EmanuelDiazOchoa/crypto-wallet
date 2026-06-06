@@ -7,8 +7,6 @@ import {
 } from "@/constants/wallet";
 import { Token } from "@/types";
 
-// ─── Precios via CoinGecko ────────────────────────────────────────────────────
-
 async function fetchPrices(): Promise<
   Record<string, { usd: number; usd_24h_change: number }>
 > {
@@ -20,15 +18,11 @@ async function fetchPrices(): Promise<
   return res.json();
 }
 
-// ─── Balances via Alchemy — recibe el RPC dinámico desde el hook ──────────────
-
 export async function getTokenBalances(
   address: string,
-  rpcUrl?: string, // ← recibe la URL de red activa
+  rpcUrl?: string,
 ): Promise<Token[]> {
-  // Si no se pasa rpcUrl, construye desde ALCHEMY_KEY (fallback Sepolia)
   const url = rpcUrl ?? `https://eth-sepolia.g.alchemy.com/v2/${ALCHEMY_KEY}`;
-
   const provider = new ethers.JsonRpcProvider(url);
   const prices = await fetchPrices();
   const tokens: Token[] = [];
@@ -40,12 +34,21 @@ export async function getTokenBalances(
       if (t.symbol === "ETH") {
         rawBalance = await provider.getBalance(address);
       } else {
-        const erc20 = new ethers.Contract(
-          t.contractAddress,
-          ["function balanceOf(address) view returns (uint256)"],
-          provider,
-        );
-        rawBalance = await erc20.balanceOf(address);
+        const code = await provider.getCode(t.contractAddress);
+        if (code === "0x") {
+          rawBalance = 0n;
+        } else {
+          try {
+            const erc20 = new ethers.Contract(
+              t.contractAddress,
+              ["function balanceOf(address) view returns (uint256)"],
+              provider,
+            );
+            rawBalance = await erc20.balanceOf(address);
+          } catch {
+            rawBalance = 0n;
+          }
+        }
       }
 
       const balance = ethers.formatUnits(rawBalance, t.decimals);

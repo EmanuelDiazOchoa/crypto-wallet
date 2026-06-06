@@ -1,7 +1,6 @@
 import "@/global.css";
 import { Platform } from "react-native";
 
-// Spacing system — usado en toda la app
 export const Spacing = {
   half: 2,
   one: 4,
@@ -12,7 +11,6 @@ export const Spacing = {
   six: 64,
 } as const;
 
-// Fonts — plataforma
 export const Fonts = Platform.select({
   ios: {
     sans: "system-ui",
@@ -36,9 +34,6 @@ export const Fonts = Platform.select({
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
-
-// Colors legacy — usar useTheme() de @/context/theme-context en código nuevo
-// Se mantiene solo para compatibilidad con app-tabs.web.tsx
 export const Colors = {
   light: {
     text: "#000000",

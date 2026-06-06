@@ -78,7 +78,6 @@ export default function SendScreen() {
     );
   };
 
-  // ─── Estilos dinámicos ────────────────────────────────────────────────────
   const inputStyle = [styles.input, { color: theme.text }];
   const inputErrorBorder = { borderColor: theme.danger, borderWidth: 1 };
 
@@ -98,7 +97,6 @@ export default function SendScreen() {
           ]}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Header */}
           <View style={styles.header}>
             <Pressable onPress={() => router.back()} style={styles.backBtn}>
               <Ionicons name="chevron-back" size={24} color={theme.text} />
@@ -108,8 +106,6 @@ export default function SendScreen() {
             </ThemedText>
             <View style={{ width: 40 }} />
           </View>
-
-          {/* Balance disponible */}
           <ThemedView type="backgroundElement" style={styles.balanceCard}>
             <ThemedText type="small" themeColor="textSecondary">
               Disponible
@@ -124,7 +120,6 @@ export default function SendScreen() {
             )}
           </ThemedView>
 
-          {/* Dirección destino */}
           <ThemedText type="smallBold" style={styles.label}>
             Dirección destino
           </ThemedText>
@@ -159,7 +154,6 @@ export default function SendScreen() {
             </ThemedText>
           )}
 
-          {/* Monto */}
           <ThemedText type="smallBold" style={styles.label}>
             Monto (ETH)
           </ThemedText>
@@ -207,14 +201,12 @@ export default function SendScreen() {
             </ThemedText>
           )}
 
-          {/* Nota de gas */}
           <ThemedView type="backgroundElement" style={styles.gasNote}>
             <ThemedText type="small" themeColor="textSecondary">
               ⛽ El gas se estima automáticamente antes de confirmar
             </ThemedText>
           </ThemedView>
 
-          {/* Botón enviar */}
           <Pressable
             style={[
               styles.sendBtn,

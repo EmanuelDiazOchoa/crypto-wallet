@@ -1,9 +1,6 @@
 import { useTheme } from "@/context/theme-context";
 import React, { useEffect, useRef } from "react";
 import { Animated, StyleSheet, View, ViewStyle } from "react-native";
-
-// ─── Bloque skeleton con shimmer ─────────────────────────────────────────────
-
 interface SkeletonProps {
   width: number | `${number}%` | "auto";
   height: number;
@@ -53,19 +50,15 @@ export function Skeleton({ width, height, radius = 8, style }: SkeletonProps) {
   );
 }
 
-// ─── Skeleton de la pantalla principal ───────────────────────────────────────
-
 export function WalletScreenSkeleton() {
   const theme = useTheme();
   return (
     <View style={[sk.container, { backgroundColor: theme.background }]}>
-      {/* Header */}
       <View style={sk.header}>
         <Skeleton width={80} height={14} radius={7} />
         <Skeleton width={110} height={28} radius={14} />
       </View>
 
-      {/* Balance */}
       <View style={sk.balanceSection}>
         <Skeleton width={200} height={52} radius={10} />
         <Skeleton
@@ -76,7 +69,6 @@ export function WalletScreenSkeleton() {
         />
       </View>
 
-      {/* Acciones */}
       <View style={sk.actions}>
         {[0, 1, 2].map((i) => (
           <View key={i} style={sk.actionItem}>
@@ -91,7 +83,6 @@ export function WalletScreenSkeleton() {
         ))}
       </View>
 
-      {/* Sección tokens */}
       <Skeleton
         width={90}
         height={14}
@@ -123,7 +114,6 @@ export function WalletScreenSkeleton() {
         ))}
       </View>
 
-      {/* Sección actividad */}
       <Skeleton
         width={130}
         height={14}
@@ -154,8 +144,6 @@ export function WalletScreenSkeleton() {
     </View>
   );
 }
-
-// ─── Skeleton de historial ────────────────────────────────────────────────────
 
 export function HistoryScreenSkeleton() {
   const theme = useTheme();

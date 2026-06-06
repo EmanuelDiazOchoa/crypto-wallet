@@ -3,7 +3,7 @@ import { Transaction } from "@/types";
 
 export async function getTransactions(
   address: string,
-  chainId: string = "11155111", // Sepolia
+  chainId: string = "11155111",
 ): Promise<Transaction[]> {
   try {
     const url =

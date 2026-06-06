@@ -1,5 +1,3 @@
-import "../polyfills";
-
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import { NetworkProvider } from "@/context/network-context";
 import { ThemeProvider, useAppTheme } from "@/context/theme-context";

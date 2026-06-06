@@ -1,14 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useState,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
 } from "react";
 import { useColorScheme } from "react-native";
-
-// ─── 6 colores de acento ──────────────────────────────────────────────────────
 
 export type AccentKey = "blue" | "green" | "purple" | "orange" | "pink" | "red";
 
@@ -24,34 +22,24 @@ export const ACCENTS: Record<
   red: { label: "Rojo", color: "#E24B4A", bg: "#FCEBEB" },
 };
 
-// ─── Modo claro/oscuro ────────────────────────────────────────────────────────
-
 export type ColorMode = "light" | "dark" | "system";
 
-// ─── Tema completo computado ──────────────────────────────────────────────────
-
 export interface AppTheme {
-  // Fondos
   background: string;
   backgroundElement: string;
   backgroundSelected: string;
   backgroundCard: string;
-  // Texto
   text: string;
   textSecondary: string;
   textTertiary: string;
-  // Acento — cambia con el color elegido
   accent: string;
   accentBg: string;
   accentKey: AccentKey;
-  // Semánticos fijos
   success: string;
   successBg: string;
   danger: string;
   dangerBg: string;
-  // Border
   border: string;
-  // Modo
   isDark: boolean;
 }
 
@@ -68,9 +56,7 @@ function buildTheme(mode: "light" | "dark", accentKey: AccentKey): AppTheme {
     textSecondary: isDark ? "#ABABAB" : "#60646C",
     textTertiary: isDark ? "#666666" : "#A0A4AB",
     accent: accent.color,
-    accentBg: isDark
-      ? accent.color + "22" // 13% opacity en dark
-      : accent.bg,
+    accentBg: isDark ? accent.color + "22" : accent.bg,
     accentKey,
     success: "#1D9E75",
     successBg: isDark ? "#1D9E7522" : "#E1F5EE",
@@ -80,8 +66,6 @@ function buildTheme(mode: "light" | "dark", accentKey: AccentKey): AppTheme {
     isDark,
   };
 }
-
-// ─── Context ──────────────────────────────────────────────────────────────────
 
 interface ThemeContextValue {
   theme: AppTheme;
@@ -101,7 +85,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [accentKey, setAccentKey] = useState<AccentKey>("blue");
   const [colorMode, setColorModeState] = useState<ColorMode>("system");
 
-  // Cargar preferencias guardadas
   useEffect(() => {
     (async () => {
       const [savedAccent, savedMode] = await Promise.all([
@@ -137,15 +120,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-// ─── Hook ─────────────────────────────────────────────────────────────────────
-
 export function useAppTheme(): ThemeContextValue {
   const ctx = useContext(ThemeContext);
   if (!ctx) throw new Error("useAppTheme must be inside ThemeProvider");
   return ctx;
 }
 
-// Hook conveniente para solo el tema
 export function useTheme(): AppTheme {
   return useAppTheme().theme;
 }

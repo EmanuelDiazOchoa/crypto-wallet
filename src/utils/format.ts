@@ -1,10 +1,5 @@
-// ─── Direcciones ──────────────────────────────────────────────────────────────
-
 export const shortAddress = (addr: string, chars = 4): string =>
   `${addr.slice(0, chars + 2)}…${addr.slice(-chars)}`;
-// '0x3f4a…b7c2'
-
-// ─── Dinero ───────────────────────────────────────────────────────────────────
 
 export const formatUSD = (value: number): string =>
   new Intl.NumberFormat("en-US", {
@@ -12,7 +7,6 @@ export const formatUSD = (value: number): string =>
     currency: "USD",
     maximumFractionDigits: 2,
   }).format(value);
-// 12847.32 → '$12,847.32'
 
 export const formatTokenAmount = (amount: string, decimals: number): string => {
   const value = parseFloat(amount) / Math.pow(10, decimals);
@@ -21,15 +15,11 @@ export const formatTokenAmount = (amount: string, decimals: number): string => {
   if (value < 1) return value.toFixed(6);
   return value.toLocaleString("en-US", { maximumFractionDigits: 4 });
 };
-// '3420000000000000000' + 18 → '3.42'
 
 export const formatChange = (pct: number): string => {
   const sign = pct >= 0 ? "+" : "";
   return `${sign}${pct.toFixed(2)}%`;
 };
-// 2.31 → '+2.31%'
-
-// ─── Fechas ───────────────────────────────────────────────────────────────────
 
 export const formatTxDate = (timestamp: number): string => {
   const date = new Date(timestamp);
@@ -53,8 +43,6 @@ export const formatTxDate = (timestamp: number): string => {
 
   return date.toLocaleDateString("es-AR", { day: "numeric", month: "short" });
 };
-
-// ─── Gas ──────────────────────────────────────────────────────────────────────
 
 export const formatGwei = (gwei: string): string =>
   `${parseFloat(gwei).toFixed(1)} Gwei`;

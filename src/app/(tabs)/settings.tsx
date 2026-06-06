@@ -1,7 +1,7 @@
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, {
   FadeIn,
   useAnimatedStyle,
@@ -22,6 +22,7 @@ import {
 } from "@/context/theme-context";
 import { useWallet } from "@/hooks/use-wallet";
 import { useAppSelector } from "@/store/hooks";
+import { showAlert } from "@/utils/alert";
 import { shortAddress } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -129,11 +130,11 @@ export default function SettingsScreen() {
   const handleNetworkChange = (key: NetworkKey) => {
     if (key === networkKey) return;
     const net = NETWORKS[key];
-    Alert.alert(
+    showAlert(
       `Cambiar a ${net.label}`,
       net.isTestnet
         ? "Sepolia es una testnet gratuita. Los fondos no tienen valor real."
-        : "⚠️ Mainnet usa ETH real. Los fondos tienen valor real. Asegurate de usar la wallet correcta.",
+        : "Mainnet usa ETH real. Los fondos tienen valor real. Asegurate de usar la wallet correcta.",
       [
         { text: "Cancelar", style: "cancel" },
         { text: `Usar ${net.label}`, onPress: () => setNetwork(key) },
@@ -458,7 +459,7 @@ export default function SettingsScreen() {
         <Pressable
           style={[styles.disconnectBtn, { borderColor: theme.danger + "50" }]}
           onPress={() =>
-            Alert.alert(
+            showAlert(
               "Desconectar wallet",
               "¿Estás seguro? Necesitás tu clave privada para volver a conectarte.",
               [

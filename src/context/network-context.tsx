@@ -7,8 +7,6 @@ import React, {
   useState,
 } from "react";
 
-// ─── Redes soportadas ─────────────────────────────────────────────────────────
-
 export type NetworkKey = "sepolia" | "mainnet";
 
 export interface Network {
@@ -16,7 +14,7 @@ export interface Network {
   label: string;
   emoji: string;
   isTestnet: boolean;
-  alchemySlug: string; // eth-sepolia / eth-mainnet
+  alchemySlug: string;
   etherscanBase: string;
   chainId: string;
   color: string;
@@ -44,9 +42,6 @@ export const NETWORKS: Record<NetworkKey, Network> = {
     color: "#185FA5",
   },
 };
-
-// ─── Context ──────────────────────────────────────────────────────────────────
-
 interface NetworkContextValue {
   network: Network;
   networkKey: NetworkKey;
