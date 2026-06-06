@@ -127,4 +127,3 @@ El workflow `.github/workflows/ci.yml` corre en cada push y PR a `main` y `devel
 | --------------------------- | --------------------------------------------------------- |
 | `EXPO_PUBLIC_ALCHEMY_KEY`   | [alchemy.com](https://alchemy.com) — plan gratuito        |
 | `EXPO_PUBLIC_ETHERSCAN_KEY` | [etherscan.io/apis](https://etherscan.io/apis) — gratuito |
-| `EXPO_PUBLIC_ETHERSCAN_KEY` | [etherscan.io/apis](https://etherscan.io/apis) — gratuito |
