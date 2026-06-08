@@ -3,7 +3,6 @@ import { router } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -20,6 +19,7 @@ import { Spacing } from "@/constants/theme";
 import { useAppTheme } from "@/context/theme-context";
 import { useWallet } from "@/hooks/use-wallet";
 import { useAppSelector } from "@/store/hooks";
+import { showAlert } from "@/utils/alert";
 import { formatUSD } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -50,7 +50,7 @@ export default function SendScreen() {
 
   const handleSend = async () => {
     if (!canSend) return;
-    Alert.alert(
+    showAlert(
       "Confirmar envío",
       `Enviás ${amount} ETH (${formatUSD(usdValue)})\na ${to.slice(0, 6)}…${to.slice(-4)}`,
       [
@@ -62,13 +62,15 @@ export default function SendScreen() {
             setSending(true);
             try {
               const receipt = await sendETH(to.trim(), amount);
-              Alert.alert(
+              showAlert(
                 "✅ Enviado",
                 `Transacción confirmada\nHash: ${receipt?.hash?.slice(0, 10)}…`,
                 [{ text: "OK", onPress: () => router.back() }],
               );
             } catch (e: any) {
-              Alert.alert("Error", e.message ?? "No se pudo enviar");
+              showAlert("Error", e.message ?? "No se pudo enviar", [
+                { text: "OK" },
+              ]);
             } finally {
               setSending(false);
             }
@@ -106,6 +108,7 @@ export default function SendScreen() {
             </ThemedText>
             <View style={{ width: 40 }} />
           </View>
+
           <ThemedView type="backgroundElement" style={styles.balanceCard}>
             <ThemedText type="small" themeColor="textSecondary">
               Disponible
@@ -248,7 +251,6 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.four,
   },
   backBtn: { width: 40, height: 40, justifyContent: "center" },
-  backArrow: { fontSize: 22 },
   title: { fontSize: 20, fontWeight: "600" },
   balanceCard: {
     borderRadius: Spacing.three,
